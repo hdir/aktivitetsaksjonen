@@ -19,10 +19,14 @@ Enklest mulig onboarding for brukerne, de skal helst kunne forholde seg til en a
 * Må kunne sortere resultatlister på tid og distanse  
 * Bør støtte opprettelse av lag og lagkonkurranser i appen  
 * Bør integrere med de vanligste appene og treningsdingsene som de ansatte bruker til å registrere trening og aktivitet  
-  * Garmin
-  * Polar
-  * Wahoo
+  * Garmin  
+  * Polar  
+  * Wahoo  
   * Apple Watch  
+* To muligheter for manuell registrering:  
+  * Via webappen  
+  * Legge dette inn i Strava for de som foretrekker det
+  * (openathlete tilbyr ikke støtte for å registrere aktivitet manuelt)  
 
 ### Forslag til løsning
 
