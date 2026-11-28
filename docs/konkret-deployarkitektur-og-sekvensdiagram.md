@@ -1,0 +1,58 @@
+# Løsnings- og deployarkitektur – Aktivitetsaksjonen 2.0
+
+Dette dokumentet beskriver den tekniske arkitekturen, hosting- og deployoppsettet (GitHub Pages + Supabase + OpenAthlete), samt OAuth- og dataflyten for **Aktivitetsaksjonen 2.0** i Helsedirektoratet.
+
+---
+
+## 1. Overordnet arkitektur
+
+Løsningen benytter **OpenAthlete (hosted)** som én felles treningsdatabase («sannhetskilde») for alle ~200 deltakere, kombinert med en lettvekts webapp på GitHub Pages og en Supabase-backend for påmelding, lagadministrasjon, manuell `.TCX`-opplasting og resultatlister.
+
+![Konkret deployarkitektur for Aktivitetsaksjonen](./konkret-deployarkitektur.svg)
+
+[Åpne den redigerbare deployarkitekturen i draw.io](./konkret-deployarkitektur.drawio).
+
+---
+
+## 2. Hosting og deployering («0-kroners stakken»)
+
+For ~200 brukere over en 3–6 ukers kampanjeperiode holder løsningen seg godt innenfor gratisnivåene (Free Tier) til GitHub og Supabase:
+
+| Komponent | Tjeneste | Kostnad | Deployering og oppsett |
+| :--- | :--- | :--- | :--- |
+| **Frontend** | **GitHub Pages** | 0 kr | Statisk HTML/CSS/JS legges i `docs/` (eller egen branch) i `hdir/aktivitetsaksjonen` og publiseres automatisk ved `git push`. |
+| **Database & Auth** | **Supabase** (EU-region) | 0 kr | Opprett prosjekt i **EU North (Stockholm)** eller **EU Central (Frankfurt)** for GDPR-etterlevelse. Aktiver passordfri innlogging (Magic Link / OTP) og tabeller for `users`, `teams` og `leaderboard`. |
+| **Serverless API** | **Supabase Edge Functions** | 0 kr | To lette TypeScript/Deno-funksjoner deployeres via Supabase CLI: `/oauth-callback` (utveksler OAuth-kode) og `/upload-tcx` (genererer `.TCX` og laster opp til OpenAthlete). |
+| **Synk-jobb** | **GitHub Actions** (Cron) | 0 kr | En planlagt workflow (`.github/workflows/sync.yml`) kjører hver time, henter nye aktiviteter via OpenAthlete Coach/Club API og oppdaterer resultatlistene i Supabase. |
+| **Treningsplattform** | **OpenAthlete (Hosted)** | ~50 kr/mnd | Én dedikert organisasjonskonto (`aktivitetsaksjonen@...`) med Supporter/Coach-plan oppretter klubben og genererer OAuth-app (`CLIENT_ID` / `CLIENT_SECRET`). |
+
+### Nødvendige miljøvariabler (Secrets)
+* **I GitHub Pages (offentlig i frontend-kode):**
+  * `SUPABASE_URL` og `SUPABASE_ANON_KEY` (beskyttet av Row Level Security i databasen)
+  * `OPENATHLETE_CLIENT_ID` og `OPENATHLETE_REDIRECT_URI`
+* **I Supabase Edge Functions (hemmelige servervariabler):**
+  * `OPENATHLETE_CLIENT_SECRET` *(må aldri eksponeres i frontend)*
+  * `SUPABASE_SERVICE_ROLE_KEY`
+* **I GitHub Actions (Repository Secrets):**
+  * `OPENATHLETE_COACH_TOKEN` (for å lese aktiviteter for klubbens medlemmer)
+  * `SUPABASE_URL` og `SUPABASE_SERVICE_ROLE_KEY`
+
+---
+
+## 3. Sekvensdiagram: OAuth-flyt og aktivitetsregistrering
+
+Diagrammet under viser innlogging, OAuth-kobling mot OpenAthlete og opplasting av manuelle `.TCX`-økter mellom frontend, Supabase og OpenAthlete.
+
+![Sekvensdiagram for OAuth-flyt og aktivitetsregistrering](./sekvensdiagram-oauth-aktivitetsaksjonen.svg)
+
+[Åpne det redigerbare sekvensdiagrammet i draw.io](./sekvensdiagram-oauth-aktivitetsaksjonen.drawio).
+
+Sekvensen inkluderer både klokke-/Strava-tilkobling og det alternative manuelle `.TCX`-løpet.
+
+---
+
+## 4. Brukeropplevelse og personvern (GDPR)
+
+* **Klokke- og Strava-brukere:** Kobler til enheten sin én gang under *Connections* i OpenAthlete. Alle økter fra Garmin, Polar, COROS, Suunto og Strava (inkl. Apple Watch og Wahoo) synkroniseres deretter automatisk inn i klubben og oppdateres på resultatlisten hver time via GitHub Actions.
+* **Manuelle brukere:** Aktiverer OpenAthlete-loggen med ett klikk (OAuth) ved påmelding, og logger økter direkte i webappen. Backenden konverterer økten til `.TCX` slik at den teller på lik linje med klokkeøkter.
+* **Personvern og sletting:** Deltakerne samtykker ved påmelding til at summerte metrikker (tid, distanse, høydemeter og antall økter) vises på intern resultatliste. Etter kampanjeslutt (3–6 uker) slettes databasen i Supabase og medlemslisten i OpenAthlete.

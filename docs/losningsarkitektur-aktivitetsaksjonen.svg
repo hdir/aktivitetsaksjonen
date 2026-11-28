@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" role="img" aria-labelledby="title description">
+  <title id="title">Løsningsarkitektur for Aktivitetsaksjonen</title>
+  <desc id="description">Deltakeren bruker frontend for påmelding, registrering og resultater. Frontend og backend utveksler informasjon, mens backend kommuniserer med OpenAthlete. Aktivitetskilder synkroniseres med OpenAthlete.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse" markerUnits="strokeWidth">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#4d4d4d"/>
+    </marker>
+    <style>
+      text { font-family: Arial, Helvetica, sans-serif; fill: #222; }
+      .title { font-size: 19px; font-weight: 700; }
+      .subtitle { font-size: 14px; }
+      .body { font-size: 14px; }
+      .small-body { font-size: 12px; }
+      .flow { font-size: 12px; }
+      .node { stroke-width: 2; rx: 12; }
+      .connector { fill: none; stroke: #4d4d4d; stroke-width: 2; marker-start: url(#arrow); marker-end: url(#arrow); }
+      .single-connector { fill: none; stroke: #4d4d4d; stroke-width: 2; marker-end: url(#arrow); }
+      .dashed-connector { fill: none; stroke: #4d4d4d; stroke-width: 2; stroke-dasharray: 8 8; marker-end: url(#arrow); }
+      .label-bg { fill: #fff; }
+    </style>
+  </defs>
+
+  <rect x="40" y="35" width="340" height="70" class="node" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="210" y="64" text-anchor="middle" class="title">Deltaker</text>
+  <text x="210" y="86" text-anchor="middle" class="subtitle">Mobil / PC</text>
+
+  <rect x="40" y="190" width="340" height="170" class="node" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="62" y="222" class="title">Frontend</text>
+  <text x="62" y="246" class="subtitle">Webapp på GitHub Pages / Vercel</text>
+  <text x="62" y="272" class="small-body">• Påmelding, samtykke og lagvalg (maks. 5–6 per lag)</text>
+  <text x="62" y="294" class="small-body">• Koble til OpenAthlete og/eller Strava/device</text>
+  <text x="62" y="316" class="small-body">• Manuell registrering som genererer .TCX</text>
+  <text x="62" y="338" class="small-body">• Resultatlister: tid, distanse og høydemeter</text>
+
+  <rect x="40" y="470" width="340" height="170" class="node" fill="#fff2cc" stroke="#d6b656"/>
+  <text x="62" y="502" class="title">Backend / API-bro</text>
+  <text x="62" y="526" class="subtitle">Serverless + liten database</text>
+  <text x="62" y="558" class="small-body">• Kobler sammen ansatt, lag og OpenAthlete-token</text>
+  <text x="62" y="580" class="small-body">• Tar imot manuelle økter og laster opp .TCX</text>
+  <text x="62" y="602" class="small-body">• Henter aktiviteter fra Club / Coach API hver time</text>
+  <text x="62" y="624" class="small-body">• Beregner lag- og individuelle resultatlister</text>
+
+  <rect x="570" y="470" width="340" height="170" class="node" fill="#f8cecc" stroke="#b85450"/>
+  <text x="592" y="502" class="title">OpenAthlete</text>
+  <text x="592" y="526" class="subtitle">Hosted plattform – sannhetskilde</text>
+  <text x="592" y="558" class="small-body">• Én felles klubb + dedikert Service Coach-konto</text>
+  <text x="592" y="582" class="small-body">• Lagrer aktiviteter for alle deltakere</text>
+  <text x="592" y="606" class="small-body">• API for klubb-/coach-aktiviteter og .TCX-import</text>
+
+  <rect x="570" y="232.5" width="340" height="85" class="node" fill="#f5f5f5" stroke="#666"/>
+  <text x="740" y="262" text-anchor="middle" class="title">Aktivitetskilder</text>
+  <text x="740" y="286" text-anchor="middle" class="body">Garmin · Polar · COROS · Suunto · Strava</text>
+
+  <path d="M 210 105 V 190" class="single-connector"/>
+  <rect x="218" y="128" width="156" height="38" class="label-bg"/>
+  <text x="226" y="143" class="flow">Påmelding, registrering</text>
+  <text x="226" y="158" class="flow">og visning av resultater</text>
+
+  <path d="M 210 360 V 470" class="connector"/>
+  <rect x="112" y="389" width="196" height="52" class="label-bg"/>
+  <text x="210" y="404" text-anchor="middle" class="flow">Påmelding / lagvalg</text>
+  <text x="210" y="419" text-anchor="middle" class="flow">Manuell økt (.TCX)</text>
+  <text x="210" y="434" text-anchor="middle" class="flow">Resultater tilbake</text>
+
+  <path d="M 380 555 H 570" class="connector"/>
+  <rect x="392" y="523" width="166" height="64" class="label-bg"/>
+  <text x="475" y="540" text-anchor="middle" class="flow">Laster opp .TCX</text>
+  <text x="475" y="555" text-anchor="middle" class="flow">Henter aktiviteter hver time</text>
+  <text x="475" y="570" text-anchor="middle" class="flow">(Club / Coach API)</text>
+
+  <path d="M 740 317.5 V 470" class="single-connector"/>
+  <rect x="751" y="366" width="150" height="36" class="label-bg"/>
+  <text x="758" y="381" class="flow">Automatisk</text>
+  <text x="758" y="396" class="flow">synkronisering</text>
+
+  <path d="M 380 70 H 740 V 232.5" class="dashed-connector"/>
+  <rect x="468" y="48" width="184" height="38" class="label-bg"/>
+  <text x="560" y="63" text-anchor="middle" class="flow">Bruker device for å</text>
+  <text x="560" y="78" text-anchor="middle" class="flow">registrere aktivitet</text>
+</svg>

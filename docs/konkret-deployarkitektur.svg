@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" role="img" aria-labelledby="title description">
+  <title id="title">Konkret deployarkitektur for Aktivitetsaksjonen</title>
+  <desc id="description">Deltaker og aktivitetskilder bruker GitHub Pages og OpenAthlete. GitHub Actions synkroniserer aktivitetene, mens Supabase håndterer autentisering, database og Edge Functions.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse" markerUnits="strokeWidth">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#4d4d4d"/>
+    </marker>
+    <style>
+      text { font-family: Arial, Helvetica, sans-serif; fill: #222; }
+      .title { font-size: 19px; font-weight: 700; }
+      .subtitle { font-size: 14px; }
+      .body { font-size: 12px; }
+      .flow { font-size: 12px; }
+      .node { stroke-width: 2; rx: 12; }
+      .connector { fill: none; stroke: #4d4d4d; stroke-width: 2; marker-start: url(#arrow); marker-end: url(#arrow); }
+      .single-connector { fill: none; stroke: #4d4d4d; stroke-width: 2; marker-end: url(#arrow); }
+      .dashed-connector { fill: none; stroke: #4d4d4d; stroke-width: 2; stroke-dasharray: 8 8; marker-end: url(#arrow); }
+      .label-bg { fill: #fff; }
+    </style>
+  </defs>
+
+  <rect x="40" y="35" width="340" height="70" class="node" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="210" y="64" text-anchor="middle" class="title">Deltaker</text>
+  <text x="210" y="86" text-anchor="middle" class="subtitle">Mobil / PC</text>
+
+  <rect x="880" y="27.5" width="340" height="85" class="node" fill="#f5f5f5" stroke="#666"/>
+  <text x="1050" y="58" text-anchor="middle" class="title">Aktivitetskilder</text>
+  <text x="1050" y="84" text-anchor="middle" class="body">Garmin · Polar · COROS · Suunto · Strava</text>
+
+  <rect x="40" y="200" width="340" height="175" class="node" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="62" y="232" class="title">Frontend · GitHub Pages</text>
+  <text x="62" y="256" class="subtitle">Statisk HTML / CSS / JavaScript</text>
+  <text x="62" y="288" class="body">• Publiseres fra repoets docs/ ved git push</text>
+  <text x="62" y="311" class="body">• Magic Link / engangskode og lagvalg</text>
+  <text x="62" y="334" class="body">• Manuell økt og visning av resultatlister</text>
+  <text x="62" y="357" class="body">• Bruker kun offentlige klientnøkler</text>
+
+  <rect x="430" y="200" width="340" height="175" class="node" fill="#e1d5e7" stroke="#9673a6"/>
+  <text x="452" y="232" class="title">GitHub Actions · Cron</text>
+  <text x="452" y="256" class="subtitle">Planlagt workflow hver time</text>
+  <text x="452" y="288" class="body">• Henter nye aktiviteter fra Club / Coach API</text>
+  <text x="452" y="311" class="body">• Summerer tid, distanse og høydemeter</text>
+  <text x="452" y="334" class="body">• Oppdaterer leaderboard i Supabase</text>
+  <text x="452" y="357" class="body">• Hemmeligheter lagres i repo-secrets</text>
+
+  <rect x="880" y="200" width="340" height="175" class="node" fill="#f8cecc" stroke="#b85450"/>
+  <text x="902" y="232" class="title">OpenAthlete · Hosted</text>
+  <text x="902" y="256" class="subtitle">Felles klubb og Service Coach-konto</text>
+  <text x="902" y="288" class="body">• OAuth 2.0 for deltakertilkobling</text>
+  <text x="902" y="311" class="body">• Mottar manuelle økter via TCX-import</text>
+  <text x="902" y="334" class="body">• Samler klokke- og Strava-aktiviteter</text>
+  <text x="902" y="357" class="body">• Club / Coach API for aktivitetsdata</text>
+
+  <rect x="430" y="483" width="340" height="175" class="node" fill="#fff2cc" stroke="#d6b656"/>
+  <text x="452" y="515" class="title">Supabase · EU-region</text>
+  <text x="452" y="539" class="subtitle">Backend og database</text>
+  <text x="452" y="566" class="body">• Auth: Magic Link / OTP</text>
+  <text x="452" y="585" class="body">• PostgreSQL: users, teams, leaderboard</text>
+  <text x="452" y="604" class="body">• Edge Function: /oauth-callback</text>
+  <text x="452" y="623" class="body">• Edge Function: /upload-tcx</text>
+  <text x="452" y="642" class="body">Tokens lagres server-side</text>
+
+  <rect x="40" y="610" width="340" height="128" class="node" fill="#f5f5f5" stroke="#666"/>
+  <text x="62" y="642" class="title">Konfigurasjon og secrets</text>
+  <text x="62" y="666" class="body">Frontend: URL, anon key, client ID, redirect URI</text>
+  <text x="62" y="687" class="body">Edge Functions: client secret, service role</text>
+  <text x="62" y="708" class="body">GitHub Actions: coach token, service role</text>
+  <text x="62" y="729" class="body">Aldri legg hemmelige nøkler i frontend</text>
+
+  <path d="M 210 105 V 200" class="single-connector"/>
+  <rect x="190" y="128" width="156" height="38" class="label-bg"/>
+  <text x="198" y="143" class="flow">Bruker nettsiden</text>
+  <text x="198" y="158" class="flow">for registrering</text>
+
+  <path d="M 380 70 H 880" class="dashed-connector"/>
+  <rect x="535" y="50" width="190" height="38" class="label-bg"/>
+  <text x="630" y="65" text-anchor="middle" class="flow">Bruker device for å</text>
+  <text x="630" y="80" text-anchor="middle" class="flow">registrere aktivitet</text>
+
+  <path d="M 1050 112.5 V 200" class="single-connector"/>
+  <rect x="970" y="142" width="160" height="22" class="label-bg"/>
+  <text x="1050" y="157" text-anchor="middle" class="flow">Automatisk synkronisering</text>
+
+  <path d="M 210 375 V 570 H 430" class="connector"/>
+  <rect x="130" y="483" width="170" height="22" class="label-bg"/>
+  <text x="215" y="498" text-anchor="middle" class="flow">Auth, lagvalg og resultater</text>
+
+  <path d="M 770 287.5 H 880" class="single-connector"/>
+  <rect x="790" y="260" width="55" height="38" class="label-bg"/>
+  <text x="790" y="271" class="flow">Henter</text>
+  <text x="790" y="284" class="flow">aktiviteter</text>
+  <text x="790" y="297" class="flow">hver time</text>
+
+  <path d="M 600 375 V 483" class="connector"/>
+  <rect x="540" y="403" width="142" height="38" class="label-bg"/>
+  <text x="546" y="418" class="flow">Skriver oppdaterte</text>
+  <text x="546" y="433" class="flow">resultater til DB</text>
+
+  <path d="M 770 570 H 1050 V 375" class="connector"/>
+  <rect x="820" y="559" width="180" height="22" class="label-bg"/>
+  <text x="910" y="574" text-anchor="middle" class="flow">OAuth-callback / TCX API</text>
+</svg>

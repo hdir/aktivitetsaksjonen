@@ -1,0 +1,51 @@
+<mxfile host="65bd71144e">
+    <diagram id="aktivitetsaksjonen-arkitektur" name="Løsningsarkitektur">
+        <mxGraphModel dx="1090" dy="1867" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1200" pageHeight="760" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="participant" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=16;fontStyle=1;arcSize=12;" value="Deltaker&#xa;Mobil / PC" vertex="1">
+                    <mxGeometry height="70" width="340" x="40" y="35" as="geometry"/>
+                </mxCell>
+                <mxCell id="frontend" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=14;verticalAlign=top;spacingTop=12;spacingLeft=12;align=left;arcSize=10;" value="&lt;b&gt;Frontend&lt;/b&gt;&lt;br&gt;&lt;div&gt;Webapp på GitHub Pages / Vercel&lt;/div&gt;&lt;div&gt;&lt;br&gt;- Påmelding, samtykke og lagvalg (maks. 5–6 per lag)&lt;/div&gt;&lt;div&gt;- Koble til Openathlete og/eller Strava/device&lt;br&gt;- Manuell registrering som genererer .TCX&lt;br&gt;- Resultatlister: tid, distanse og høydemeter&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="170" width="340" x="40" y="190" as="geometry"/>
+                </mxCell>
+                <mxCell id="backend" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=14;verticalAlign=top;spacingTop=12;spacingLeft=12;align=left;arcSize=10;" value="&lt;b&gt;Backend / API-bro&lt;/b&gt;&lt;br&gt;Serverless + liten database&lt;br&gt;&lt;br&gt;• Kobler sammen ansatt, lag og OpenAthlete-token&lt;br&gt;• Tar imot manuelle økter og laster opp .TCX&lt;br&gt;• Henter aktiviteter fra Club / Coach API hver time&lt;br&gt;• Beregner lag- og individuelle resultatlister" vertex="1">
+                    <mxGeometry height="170" width="340" x="40" y="470" as="geometry"/>
+                </mxCell>
+                <mxCell id="openathlete" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=14;verticalAlign=top;spacingTop=12;spacingLeft=12;align=left;arcSize=10;" value="&lt;b&gt;OpenAthlete&lt;/b&gt;&lt;br&gt;Hosted plattform – sannhetskilde&lt;br&gt;&lt;br&gt;• Én felles klubb + dedikert Service Coach-konto&lt;br&gt;• Lagrer aktiviteter for alle deltakere&lt;br&gt;• API for klubb-/coach-aktiviteter og .TCX-import" vertex="1">
+                    <mxGeometry height="170" width="340" x="570" y="470" as="geometry"/>
+                </mxCell>
+                <mxCell id="activity_sources" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=14;arcSize=10;" value="Aktivitetskilder&lt;br&gt;Garmin • Polar • COROS • Suunto • Strava" vertex="1">
+                    <mxGeometry height="85" width="340" x="570" y="232.5" as="geometry"/>
+                </mxCell>
+                <mxCell id="participant_frontend" edge="1" parent="1" source="participant" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#4d4d4d;fontSize=12;labelBackgroundColor=#ffffff;" target="frontend" value="Påmelding, registrering&#xa;og visning av resultater">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="210" y="125"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="frontend_backend" edge="1" parent="1" source="frontend" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;startArrow=block;startFill=1;endArrow=block;endFill=1;strokeColor=#4d4d4d;fontSize=12;labelBackgroundColor=#ffffff;" target="backend" value="Påmelding / lagvalg&#xa;Manuell økt (.TCX)&#xa;Resultater tilbake">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="backend_openathlete" edge="1" parent="1" source="backend" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;startArrow=block;startFill=1;endArrow=block;endFill=1;strokeColor=#4d4d4d;fontSize=12;labelBackgroundColor=#ffffff;" target="openathlete" value="Laster opp .TCX&#xa;Henter aktiviteter hver time&#xa;(Club / Coach API)">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="sources_openathlete" edge="1" parent="1" source="activity_sources" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#4d4d4d;fontSize=12;labelBackgroundColor=#ffffff;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="openathlete" value="Automatisk synkronisering">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="7U7XFKqrGeHydmuH5rAH-1" edge="1" parent="1" source="participant" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#4d4d4d;fontSize=12;labelBackgroundColor=#ffffff;entryX=0.5;entryY=0;entryDx=0;entryDy=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;dashed=1;dashPattern=8 8;" target="activity_sources" value="Bruker device for &lt;br&gt;å registrere aktivitet">
+                    <mxGeometry relative="1" x="0.6957" as="geometry">
+                        <mxPoint as="offset"/>
+                        <Array as="points"/>
+                        <mxPoint x="750" y="340" as="sourcePoint"/>
+                        <mxPoint x="750" y="635" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>

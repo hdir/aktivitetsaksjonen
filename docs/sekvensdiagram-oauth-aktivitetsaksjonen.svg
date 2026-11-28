@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1190" viewBox="0 0 1200 1190" role="img" aria-labelledby="title description">
+  <title id="title">Sekvensdiagram for OAuth og aktivitetsregistrering</title>
+  <desc id="description">Sekvensdiagram som viser innlogging, OpenAthlete OAuth-kobling og manuell TCX-opplasting mellom deltaker, GitHub Pages, Supabase Auth og database, Edge Functions og OpenAthlete.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#4d4d4d"/>
+    </marker>
+    <style>
+      text { font-family: Arial, Helvetica, sans-serif; fill: #222; }
+      .header { stroke-width: 2; rx: 10; }
+      .header-text { font-size: 14px; font-weight: 700; text-anchor: middle; }
+      .lifeline { stroke: #999; stroke-width: 1.5; stroke-dasharray: 6 6; }
+      .phase { fill: #f5f5f5; stroke: #b3b3b3; stroke-width: 1; rx: 6; }
+      .phase-text { font-size: 13px; font-weight: 700; }
+      .subphase { fill: #fff; stroke: #ccc; stroke-width: 1; rx: 4; }
+      .subphase-text { font-size: 12px; font-weight: 700; }
+      .message { fill: none; stroke: #4d4d4d; stroke-width: 1.7; marker-end: url(#arrow); }
+      .return { fill: none; stroke: #4d4d4d; stroke-width: 1.7; stroke-dasharray: 6 5; marker-end: url(#arrow); }
+      .message-label { font-size: 12px; text-anchor: middle; paint-order: stroke; stroke: #fff; stroke-width: 5px; stroke-linejoin: round; }
+      .self-label { font-size: 12px; text-anchor: start; paint-order: stroke; stroke: #fff; stroke-width: 5px; stroke-linejoin: round; }
+    </style>
+  </defs>
+
+  <rect x="35" y="38" width="170" height="65" class="header" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="120" y="66" class="header-text">Deltaker</text>
+  <text x="120" y="87" class="header-text" style="font-weight:400">Mobil / PC</text>
+
+  <rect x="270" y="38" width="180" height="65" class="header" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="360" y="66" class="header-text">GitHub Pages</text>
+  <text x="360" y="87" class="header-text" style="font-weight:400">Frontend Webapp</text>
+
+  <rect x="510" y="38" width="180" height="65" class="header" fill="#fff2cc" stroke="#d6b656"/>
+  <text x="600" y="66" class="header-text">Supabase Auth &amp; DB</text>
+  <text x="600" y="87" class="header-text" style="font-weight:400">PostgreSQL · EU</text>
+
+  <rect x="750" y="38" width="180" height="65" class="header" fill="#fff2cc" stroke="#d6b656"/>
+  <text x="840" y="66" class="header-text">Supabase Edge</text>
+  <text x="840" y="87" class="header-text" style="font-weight:400">Functions</text>
+
+  <rect x="990" y="38" width="180" height="65" class="header" fill="#f8cecc" stroke="#b85450"/>
+  <text x="1080" y="66" class="header-text">OpenAthlete</text>
+  <text x="1080" y="87" class="header-text" style="font-weight:400">OAuth &amp; API</text>
+
+  <path d="M 120 103 V 1160 M 360 103 V 1160 M 600 103 V 1160 M 840 103 V 1160 M 1080 103 V 1160" class="lifeline"/>
+
+  <rect x="30" y="122" width="1140" height="28" class="phase"/>
+  <text x="48" y="141" class="phase-text">Fase 1 · Innlogging og lagvalg</text>
+  <path d="M 120 176 H 360" class="message"/>
+  <text x="240" y="171" class="message-label">Åpner webappen; sender navn, e-post og lag</text>
+  <path d="M 360 208 H 600" class="message"/>
+  <text x="480" y="203" class="message-label">Magic Link / OTP; lagrer påmelding og lagvalg</text>
+  <path d="M 600 240 H 360" class="return"/>
+  <text x="480" y="235" class="message-label">Supabase session (JWT)</text>
+
+  <rect x="30" y="258" width="1140" height="28" class="phase"/>
+  <text x="48" y="277" class="phase-text">Fase 2 · Koble deltaker til OpenAthlete (OAuth 2.0)</text>
+  <path d="M 120 306 H 360" class="message"/>
+  <text x="240" y="301" class="message-label">Klikker «Koble til OpenAthlete»</text>
+  <path d="M 360 338 h 28 v 12 h -28" class="message"/>
+  <text x="402" y="343" class="self-label">Genererer state-token (CSRF)</text>
+  <path d="M 360 370 H 1080" class="message"/>
+  <text x="720" y="365" class="message-label">Redirect til Authorize URL (client_id, redirect_uri, scope, state)</text>
+  <path d="M 120 402 H 1080" class="message"/>
+  <text x="600" y="397" class="message-label">Logger inn på OpenAthlete og godkjenner tilgangen</text>
+  <path d="M 1080 434 H 360" class="return"/>
+  <text x="720" y="429" class="message-label">Redirect til GitHub Pages med engangskode + state</text>
+
+  <rect x="30" y="458" width="1140" height="28" class="phase"/>
+  <text x="48" y="477" class="phase-text">Fase 3 · Trygg utveksling av token på serversiden</text>
+  <path d="M 360 500 h 28 v 12 h -28" class="message"/>
+  <text x="402" y="505" class="self-label">Verifiserer state mot lagret verdi</text>
+  <path d="M 360 532 H 840" class="message"/>
+  <text x="600" y="527" class="message-label">POST /oauth-callback + brukerens Supabase JWT</text>
+  <path d="M 840 564 H 1080" class="message"/>
+  <text x="960" y="559" class="message-label">POST /oauth/token (code + client credentials)</text>
+  <path d="M 1080 596 H 840" class="return"/>
+  <text x="960" y="591" class="message-label">Access / refresh token + OpenAthlete user ID</text>
+  <path d="M 840 628 H 600" class="message"/>
+  <text x="720" y="623" class="message-label">Lagrer bruker-ID og tokens i users-tabellen</text>
+  <path d="M 600 660 H 840" class="return"/>
+  <text x="720" y="655" class="message-label">Lagring bekreftet (200 OK)</text>
+  <path d="M 840 692 H 360" class="return"/>
+  <text x="600" y="687" class="message-label">status: connected + OpenAthlete user ID</text>
+  <path d="M 360 724 H 120" class="return"/>
+  <text x="240" y="719" class="message-label">Viser «Tilkoblet OpenAthlete»</text>
+
+  <rect x="30" y="748" width="1140" height="28" class="phase"/>
+  <text x="48" y="767" class="phase-text">Fase 4 · Videre bruk (alternative aktivitetsløp)</text>
+  <rect x="30" y="788" width="1140" height="24" class="subphase"/>
+  <text x="48" y="805" class="subphase-text">Klokke / Strava</text>
+  <path d="M 120 828 H 1080" class="message"/>
+  <text x="600" y="823" class="message-label">Kobler Garmin, Polar, COROS, Suunto eller Strava én gang i Connections</text>
+
+  <rect x="30" y="860" width="1140" height="24" class="subphase"/>
+  <text x="48" y="877" class="subphase-text">Manuell økt · .TCX</text>
+  <path d="M 120 902 H 360" class="message"/>
+  <text x="240" y="897" class="message-label">Fyller ut dato, tid, distanse og høydemeter</text>
+  <path d="M 360 934 H 840" class="message"/>
+  <text x="600" y="929" class="message-label">POST /upload-tcx med brukerens Supabase JWT</text>
+  <path d="M 840 966 H 600" class="message"/>
+  <text x="720" y="961" class="message-label">Henter OpenAthlete-token; fornyer ved behov</text>
+  <path d="M 600 998 H 840" class="return"/>
+  <text x="720" y="993" class="message-label">Returnerer brukerens token</text>
+  <path d="M 840 1030 H 1080" class="message"/>
+  <text x="960" y="1025" class="message-label">POST /activity-import/tcx (generert TCX)</text>
+  <path d="M 1080 1062 H 840" class="return"/>
+  <text x="960" y="1057" class="message-label">201 Created · økten er lagret</text>
+  <path d="M 840 1094 H 360" class="return"/>
+  <text x="600" y="1089" class="message-label">Bekrefter registreringen</text>
+  <path d="M 360 1126 H 120" class="return"/>
+  <text x="240" y="1121" class="message-label">Viser bekreftelse til deltakeren</text>
+</svg>
