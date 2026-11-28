@@ -1,8 +1,12 @@
 # Løsnings- og deployarkitektur – Aktivitetsaksjonen 2.0
 
-Dette dokumentet beskriver den tekniske arkitekturen, hosting- og deployoppsettet (GitHub Pages + Supabase + OpenAthlete), samt OAuth- og dataflyten for **Aktivitetsaksjonen 2.0** i Helsedirektoratet.
+Dette dokumentet beskriver utkast til tekniske arkitekturen, hosting- og deployoppsettet (GitHub Pages + Supabase + OpenAthlete), samt OAuth- og dataflyten for **Aktivitetsaksjonen 2.0** i Helsedirektoratet.
 
----
+## Demo app
+
+Demo av hvordan brukerne kan oppleve onboarding i appen.  
+
+[DEMO APP](demo.html)  
 
 ## 1. Overordnet arkitektur
 
