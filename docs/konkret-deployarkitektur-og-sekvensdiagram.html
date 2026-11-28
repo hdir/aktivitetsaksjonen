@@ -148,8 +148,10 @@
             <span id="markdown-mermaid" aria-hidden="true" data-config="{&quot;darkModeTheme&quot;:&quot;default&quot;,&quot;lightModeTheme&quot;:&quot;default&quot;,&quot;maxTextSize&quot;:50000,&quot;clickDrag&quot;:&quot;alt&quot;,&quot;showControls&quot;:&quot;onHoverOrFocus&quot;,&quot;resizable&quot;:true,&quot;maxHeight&quot;:&quot;&quot;}"></span>
                 <span id="markdown-mermaid" aria-hidden="true" data-config="{&quot;darkModeTheme&quot;:&quot;vscode&quot;,&quot;lightModeTheme&quot;:&quot;vscode&quot;,&quot;maxTextSize&quot;:50000,&quot;clickDrag&quot;:&quot;alt&quot;,&quot;showControls&quot;:&quot;onHoverOrFocus&quot;,&quot;resizable&quot;:true,&quot;maxHeight&quot;:&quot;&quot;}"></span>
 				<h1 id="løsnings--og-deployarkitektur--aktivitetsaksjonen-20">Løsnings- og deployarkitektur – Aktivitetsaksjonen 2.0</h1>
-<p>Dette dokumentet beskriver den tekniske arkitekturen, hosting- og deployoppsettet (GitHub Pages + Supabase + OpenAthlete), samt OAuth- og dataflyten for <strong>Aktivitetsaksjonen 2.0</strong> i Helsedirektoratet.</p>
-<hr>
+<p>Dette dokumentet beskriver utkast til tekniske arkitekturen, hosting- og deployoppsettet (GitHub Pages + Supabase + OpenAthlete), samt OAuth- og dataflyten for <strong>Aktivitetsaksjonen 2.0</strong> i Helsedirektoratet.</p>
+<h2 id="demo-app">Demo app</h2>
+<p>Demo av hvordan brukerne kan oppleve onboarding i appen.</p>
+<p><a href="demo.html">DEMO APP</a></p>
 <h2 id="1-overordnet-arkitektur">1. Overordnet arkitektur</h2>
 <p>Løsningen benytter <strong>OpenAthlete (hosted)</strong> som én felles treningsdatabase («sannhetskilde») for alle ~200 deltakere, kombinert med en lettvekts webapp på GitHub Pages og en Supabase-backend for påmelding, lagadministrasjon, manuell <code>.TCX</code>-opplasting og resultatlister.</p>
 <p><img src="file:///d:\Programdisk-2\GitRepo\aktivitetsaksjonen\docs\konkret-deployarkitektur.svg" alt="Konkret deployarkitektur for Aktivitetsaksjonen"></p>
