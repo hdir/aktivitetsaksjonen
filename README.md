@@ -4,11 +4,19 @@ Repository for kildekode og resultater fra aktivitetsaksjonen 2.0 i Helsedirekto
 
 ## Akvtivitetsaksjonen 2.0
 
-### Kravspesifikasjon
-
 Behov og krav for løsningen.
 
-* Bør kunne sortere resultatlister på tid og distanse  
+### Ønsket brukeropplevelse
+
+Enklest mulig onboarding for brukerne, de skal helst kunne forholde seg til en app eller nettjeneste for påmelding og organisering av lag.
+
+* **Automatisk datainnhenting**. Brukerne må kunne koble sine enheter direkte til app/tjeneste eller en undertjeneste (Strava/openathlete).
+* **Manuell datainnhenting** brukerne bør kunne logge aktiviteter manuelt.  
+* **Individuell deltakelse og lagkonkurranse** brukere kan delta som individuell utøver og som del av et lag (maks 5-6 deltakere pr. lag). Det må eksistere funksjon for å opprette lag i appen eller så må dette organiseres i en av undertjenestene (strava/openathlete).  
+
+### Kravspesifikasjon resultatlister
+
+* Må kunne sortere resultatlister på tid og distanse  
 * Bør støtte opprettelse av lag og lagkonkurranser i appen  
 * Bør integrere med de vanligste appene og treningsdingsene som de ansatte bruker til å registrere trening og aktivitet  
   * Garmin
