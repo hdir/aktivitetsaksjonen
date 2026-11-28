@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aktivitetsaksjonen – Helsedirektoratet</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #f1f5f9;
+      color: #1e293b;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 24px 16px;
+      line-height: 1.5;
+    }
+    .app-container {
+      width: 100%;
+      max-width: 440px;
+      background: #ffffff;
+      border-radius: 24px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+      overflow: hidden;
+      border: 1px solid #e2e8f0;
+      align-self: flex-start;
+    }
+    header {
+      background-color: #115e59;
+      color: #ffffff;
+      padding: 20px 24px;
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .org-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #99f6e4;
+      font-weight: 600;
+    }
+    h1 { font-size: 20px; font-weight: 700; margin-top: 2px; }
+    .duration-badge {
+      background: #0f766e;
+      color: #ccfbf1;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .step-indicator {
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: #ccfbf1;
+    }
+    .badge-active {
+      background: #ffffff;
+      color: #134e4a;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .badge-inactive {
+      background: rgba(15, 118, 110, 0.6);
+      color: #99f6e4;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .page-section { padding: 24px; }
+    .hidden { display: none !important; }
+    h2 { font-size: 18px; font-weight: 700; color: #0f172a; margin-bottom: 4px; }
+    .subtitle { font-size: 14px; color: #64748b; margin-bottom: 16px; }
+    .form-group { margin-bottom: 14px; }
+    label.field-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 4px;
+    }
+    input[type="text"], input[type="email"], input[type="date"], input[type="number"], select {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      color: #1e293b;
+      background: #ffffff;
+    }
+    input:disabled, select:disabled {
+      background: #f1f5f9;
+      color: #94a3b8;
+    }
+    .radio-box {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+    .radio-box:hover { background: #f8fafc; }
+    .radio-box input[type="radio"] { margin-top: 3px; }
+    .radio-box-content { width: 100%; }
+    .radio-title { font-size: 14px; font-weight: 600; display: block; }
+    hr { border: 0; border-top: 1px solid #e2e8f0; margin: 20px 0; }
+    .method-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px;
+      border: 2px solid #e2e8f0;
+      border-radius: 14px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .method-card.selected {
+      border-color: #0f766e;
+      background-color: #f0fdfa;
+    }
+    .method-icon { font-size: 22px; line-height: 1.2; }
+    .method-title { font-size: 14px; font-weight: 700; color: #0f172a; }
+    .method-desc { font-size: 12px; color: #475569; margin-top: 2px; }
+    .consent-box {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      color: #475569;
+      margin: 16px 0;
+      cursor: pointer;
+    }
+    .btn-primary {
+      width: 100%;
+      background: #0f766e;
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 13px 16px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary:hover { background: #115e59; }
+    .btn-dark {
+      display: block;
+      width: 100%;
+      text-align: center;
+      background: #0f172a;
+      color: #ffffff;
+      text-decoration: none;
+      border: none;
+      border-radius: 12px;
+      padding: 11px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-secondary {
+      background: #ffffff;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 11px 16px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .btn-row { display: flex; gap: 10px; margin-top: 16px; }
+    .btn-row .btn-primary { flex: 1; }
+    .banner-success {
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      font-size: 13px;
+      color: #134e4a;
+    }
+    .step-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .step-card-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .step-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #0f766e;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .step-card h3 { font-size: 14px; font-weight: 700; color: #0f172a; }
+    .step-card p { font-size: 13px; color: #475569; margin-bottom: 10px; }
+    .brand-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .brand-item {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .tip-box {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #92400e;
+      font-size: 12px;
+      padding: 10px;
+      border-radius: 8px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .status-pill-warn {
+      font-size: 11px;
+      font-weight: 600;
+      background: #fef3c7;
+      color: #92400e;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .status-pill-ok {
+      font-size: 11px;
+      font-weight: 600;
+      background: #d1fae5;
+      color: #065f46;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .leaderboard-top {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .btn-small {
+      background: #0f766e;
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .toast {
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+      font-size: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+    }
+    .team-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+      margin-bottom: 8px;
+    }
+    .team-row.gold { border-color: #fcd34d; background: #fffbeb; }
+    .team-row.user-team { border-color: #5eead4; background: #f0fdfa; }
+    .team-meta { font-size: 12px; color: #64748b; }
+    .team-score { font-size: 14px; font-weight: 700; color: #115e59; }
+    .link-btn {
+      background: none;
+      border: none;
+      color: #0f766e;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <header>
+      <div class="header-top">
+        <div>
+          <div class="org-label">Helsedirektoratet</div>
+          <h1>Aktivitetsaksjonen</h1>
+        </div>
+        <span class="duration-badge">6 uker</span>
+      </div>
+      <div class="step-indicator">
+        <span id="badge-step1" class="badge-active">1. Påmelding</span>
+        <span>→</span>
+        <span id="badge-step2" class="badge-inactive">2. Tilkobling</span>
+        <span>→</span>
+        <span id="badge-step3" class="badge-inactive">3. Resultater</span>
+      </div>
+    </header>
+
+    <!-- SIDE 1: PÅMELDING, LAGVALG OG REGISTRERINGSMÅTE -->
+    <main id="page-1" class="page-section">
+      <h2>Steg 1: Din profil og lag</h2>
+      <p class="subtitle">Fyll inn detaljene dine for å bli med i årets aksjon.</p>
+
+      <div class="form-group">
+        <label class="field-label" for="input-name">Fullt navn</label>
+        <input id="input-name" type="text" value="Ola Nordmann" placeholder="F.eks. Ola Nordmann">
+      </div>
+
+      <div class="form-group">
+        <label class="field-label" for="input-email">Jobb e-post</label>
+        <input id="input-email" type="email" value="ola.nordmann@helsedir.no" placeholder="navn@helsedir.no">
+      </div>
+
+      <div class="form-group">
+        <label class="field-label">Lagdeltakelse (maks 6 per lag)</label>
+
+        <label class="radio-box">
+          <input type="radio" name="teamMode" value="existing" checked onchange="toggleTeamFields()">
+          <div class="radio-box-content">
+            <span class="radio-title">Bli med på eksisterende lag</span>
+            <select id="select-existing-team" style="margin-top: 6px;">
+              <option value="Raske Føtter">Raske Føtter (4/6 plasser)</option>
+              <option value="Folkehelsehelter">Folkehelsehelter (3/6 plasser)</option>
+              <option value="Trappegåerne">Trappegåerne (5/6 plasser)</option>
+            </select>
+          </div>
+        </label>
+
+        <label class="radio-box">
+          <input type="radio" name="teamMode" value="new" onchange="toggleTeamFields()">
+          <div class="radio-box-content">
+            <span class="radio-title">Opprett nytt lag</span>
+            <input id="input-new-team" type="text" placeholder="Skriv inn nytt lagnavn..." disabled style="margin-top: 6px;">
+          </div>
+        </label>
+
+        <label class="radio-box">
+          <input type="radio" name="teamMode" value="individual" onchange="toggleTeamFields()">
+          <div class="radio-box-content">
+            <span class="radio-title">Delta kun individuelt</span>
+          </div>
+        </label>
+      </div>
+
+      <hr>
+
+      <h2>Steg 2: Hvordan vil du registrere økter?</h2>
+      <p class="subtitle">Du kan også legge inn økter manuelt senere hvis du glemmer klokken.</p>
+
+      <div id="card-watch" class="method-card selected" onclick="selectMethod('watch')">
+        <span class="method-icon">⌚</span>
+        <div>
+          <div class="method-title">Jeg bruker treningsklokke</div>
+          <div class="method-desc">Garmin, Polar, COROS eller Suunto – synkroniserer automatisk.</div>
+        </div>
+      </div>
+
+      <div id="card-strava" class="method-card" onclick="selectMethod('strava')">
+        <span class="method-icon">📱</span>
+        <div>
+          <div class="method-title">Jeg bruker Strava / Apple Watch / Wahoo</div>
+          <div class="method-desc">Henter øktene dine automatisk via din Strava-konto.</div>
+        </div>
+      </div>
+
+      <div id="card-manual" class="method-card" onclick="selectMethod('manual')">
+        <span class="method-icon">✍️</span>
+        <div>
+          <div class="method-title">Jeg vil registrere øktene manuelt</div>
+          <div class="method-desc">Ingen klokke nødvendig – legg inn tid og distanse rett her.</div>
+        </div>
+      </div>
+
+      <label class="consent-box">
+        <input id="checkbox-consent" type="checkbox" checked style="margin-top: 2px;">
+        <span>Jeg godtar at mine summerte treningsdata (tid, distanse, høydemeter og antall økter) vises på den interne resultatlisten. Dataene slettes etter aksjonen.</span>
+      </label>
+
+      <button class="btn-primary" onclick="goToStep2()">Fullfør påmelding og gå videre →</button>
+    </main>
+
+    <!-- SIDE 2A: TRENINGSKLOKKE -->
+    <section id="page-2-watch" class="page-section hidden">
+      <div class="banner-success">
+        <strong>Påmelding bekreftet!</strong><br>
+        Velkommen, <strong class="user-name-display">Ola</strong>! Lag: <strong class="user-team-display">Raske Føtter</strong>
+      </div>
+
+      <h2>⌚ Koble til treningsklokken din</h2>
+      <p class="subtitle">Gjør disse to stegene én gang, så overføres alle fremtidige økter automatisk:</p>
+
+      <div class="step-card">
+        <div class="step-card-header">
+          <span class="step-num">1</span>
+          <h3>Koble deg til OpenAthlete-klubben</h3>
+        </div>
+        <p>Opprett en gratis konto eller logg inn på OpenAthlete via klubblenken vår:</p>
+        <button class="btn-dark" onclick="alert('Åpner OpenAthlete klubbinvitasjon i ny fane')">Åpne OpenAthlete og bli med i klubben ↗</button>
+      </div>
+
+      <div class="step-card">
+        <div class="step-card-header">
+          <span class="step-num">2</span>
+          <h3>Velg klokkemerket ditt i OpenAthlete</h3>
+        </div>
+        <p>Gå til <strong>Connections</strong> i menyen på OpenAthlete og trykk <strong>Connect</strong> ved siden av klokken din:</p>
+        <div class="brand-grid">
+          <div class="brand-item">✓ Garmin Connect</div>
+          <div class="brand-item">✓ Polar Flow</div>
+          <div class="brand-item">✓ COROS</div>
+          <div class="brand-item">✓ Suunto</div>
+        </div>
+        <div class="tip-box">
+          <strong>Tips:</strong> Koble kun til klokken din her – ikke Strava i tillegg, så unngår du dobbeltregistrering.
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-secondary" onclick="goToStep1()">← Tilbake</button>
+        <button class="btn-primary" onclick="goToLeaderboard()">Ferdig – se resultater ✓</button>
+      </div>
+    </section>
+
+    <!-- SIDE 2B: STRAVA -->
+    <section id="page-2-strava" class="page-section hidden">
+      <div class="banner-success">
+        <strong>Påmelding bekreftet!</strong><br>
+        Velkommen, <strong class="user-name-display">Ola</strong>! Lag: <strong class="user-team-display">Raske Føtter</strong>
+      </div>
+
+      <h2>📱 Koble til via Strava</h2>
+      <p class="subtitle">Slik henter vi øktene dine automatisk fra Strava (inkludert Apple Watch og Wahoo):</p>
+
+      <div class="step-card">
+        <div class="step-card-header">
+          <span class="step-num">1</span>
+          <h3>Koble deg til OpenAthlete-klubben</h3>
+        </div>
+        <p>Opprett en gratis konto eller logg inn på OpenAthlete via klubblenken vår:</p>
+        <button class="btn-dark" onclick="alert('Åpner OpenAthlete klubbinvitasjon i ny fane')">Åpne OpenAthlete og bli med i klubben ↗</button>
+      </div>
+
+      <div class="step-card">
+        <div class="step-card-header">
+          <span class="step-num" style="background: #ea580c;">2</span>
+          <h3>Koble Strava til OpenAthlete</h3>
+        </div>
+        <p>Gå til <strong>Connections</strong> i menyen på OpenAthlete, finn <strong>Strava</strong>, og trykk <strong>Connect</strong>. Logg inn med din Strava-bruker og godkjenn tilgangen.</p>
+        <div class="tip-box" style="background: #ffffff; border-color: #cbd5e1; color: #334155;">
+          <strong>Apple Watch / Wahoo:</strong> Så lenge øktene dine synkroniseres til Strava som vanlig, dukker de opp i aksjonen vår innen få minutter.
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-secondary" onclick="goToStep1()">← Tilbake</button>
+        <button class="btn-primary" onclick="goToLeaderboard()">Ferdig – se resultater ✓</button>
+      </div>
+    </section>
+
+    <!-- SIDE 2C: MANUELL REGISTRERING -->
+    <section id="page-2-manual" class="page-section hidden">
+      <div class="banner-success">
+        <strong>Påmelding bekreftet!</strong><br>
+        Velkommen, <strong class="user-name-display">Ola</strong>! Lag: <strong class="user-team-display">Raske Føtter</strong>
+      </div>
+
+      <h2>✍️ Klar til manuell registrering</h2>
+      <p class="subtitle">Aktiver deltakerprofilen din én gang, og registrer økter direkte her på nettsiden.</p>
+
+      <div class="step-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+          <strong style="font-size: 13px;">1. Aktiver treningslogg (gjøres én gang)</strong>
+          <span id="oauth-status" class="status-pill-warn">Ikke aktivert</span>
+        </div>
+        <button id="btn-oauth-manual" class="btn-dark" onclick="simulateOAuth()">Aktiver min OpenAthlete-logg ↗</button>
+      </div>
+
+      <div class="step-card" style="background: #ffffff;">
+        <h3 style="margin-bottom: 10px;">2. Registrer en økt nå (konverteres til .TCX)</h3>
+        <div class="grid-2">
+          <div>
+            <label class="field-label">Aktivitetstype</label>
+            <select id="manual-sport">
+              <option value="Walking">Gange / Tur</option>
+              <option value="Running">Løping</option>
+              <option value="Biking">Sykling</option>
+              <option value="Other">Styrke / Annet</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label">Dato</label>
+            <input id="manual-date" type="date" value="2026-05-01">
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label class="field-label">Timer</label>
+            <input id="manual-hours" type="number" min="0" max="24" value="0">
+          </div>
+          <div>
+            <label class="field-label">Minutter</label>
+            <input id="manual-minutes" type="number" min="1" max="59" value="45">
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label class="field-label">Distanse (km, valgfritt)</label>
+            <input id="manual-distance" type="number" step="0.1" min="0" placeholder="4.5">
+          </div>
+          <div>
+            <label class="field-label">Høydemeter (valgfritt)</label>
+            <input id="manual-elevation" type="number" min="0" placeholder="120">
+          </div>
+        </div>
+
+        <button class="btn-primary" style="margin-top: 6px;" onclick="submitManualWorkout()">Lagre økt og gå til resultatlisten ✓</button>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 12px;">
+        <button class="link-btn" style="color: #64748b;" onclick="goToStep1()">← Tilbake</button>
+        <button class="link-btn" onclick="goToLeaderboard()">Hopp over til resultatlisten →</button>
+      </div>
+    </section>
+
+    <!-- SIDE 3: RESULTATLISTE -->
+    <section id="page-3-leaderboard" class="page-section hidden">
+      <div class="leaderboard-top">
+        <div>
+          <div style="font-size: 12px; font-weight: 700;">🟢 Tilkoblet (<span id="summary-method">Klokke</span>)</div>
+          <div class="team-meta">Lag: <strong class="user-team-display">Raske Føtter</strong></div>
+        </div>
+        <button class="btn-small" onclick="showQuickManualModal()">+ Manuell økt</button>
+      </div>
+
+      <div id="toast-workout-saved" class="toast hidden">
+        ✅ Økten ble konvertert til <strong>.TCX</strong> og lastet opp til OpenAthlete!
+      </div>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+        <h2 style="margin: 0;">Resultatliste – Lag</h2>
+        <select style="width: auto; font-size: 12px; padding: 6px 8px;">
+          <option>Sorter: Total tid</option>
+          <option>Sorter: Distanse (km)</option>
+          <option>Sorter: Høydemeter</option>
+        </select>
+      </div>
+
+      <div class="team-row gold">
+        <div>
+          <div style="font-size: 14px; font-weight: 700;">🥇 Folkehelsehelter</div>
+          <div class="team-meta">5 deltakere • 412 km • 3 450 hm</div>
+        </div>
+        <div class="team-score">48t 20m</div>
+      </div>
+
+      <div class="team-row user-team">
+        <div>
+          <div style="font-size: 14px; font-weight: 700;">🥈 <span class="user-team-display">Raske Føtter</span> <span style="font-size: 11px; color: #0f766e;">(Ditt lag)</span></div>
+          <div class="team-meta">5 deltakere • 389 km • 2 910 hm</div>
+        </div>
+        <div class="team-score">44t 15m</div>
+      </div>
+
+      <div class="team-row">
+        <div>
+          <div style="font-size: 14px; font-weight: 700;">🥉 Trappegåerne</div>
+          <div class="team-meta">6 deltakere • 310 km • 4 120 hm</div>
+        </div>
+        <div class="team-score" style="color: #334155;">39t 50m</div>
+      </div>
+
+      <div style="text-align: center; margin-top: 16px;">
+        <button class="link-btn" style="color: #64748b; font-size: 12px;" onclick="goToStep1()">↻ Start onboarding på nytt (demo)</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    var selectedMethod = 'watch';
+
+    function selectMethod(method) {
+      selectedMethod = method;
+      ['watch', 'strava', 'manual'].forEach(function(m) {
+        var card = document.getElementById('card-' + m);
+        if (m === method) {
+          card.classList.add('selected');
+        } else {
+          card.classList.remove('selected');
+        }
+      });
+    }
+
+    function toggleTeamFields() {
+      var mode = document.querySelector('input[name="teamMode"]:checked').value;
+      document.getElementById('select-existing-team').disabled = (mode !== 'existing');
+      document.getElementById('input-new-team').disabled = (mode !== 'new');
+    }
+
+    function setStep(step) {
+      ['page-1', 'page-2-watch', 'page-2-strava', 'page-2-manual', 'page-3-leaderboard'].forEach(function(id) {
+        document.getElementById(id).classList.add('hidden');
+      });
+      [1, 2, 3].forEach(function(n) {
+        document.getElementById('badge-step' + n).className = (n === step) ? 'badge-active' : 'badge-inactive';
+      });
+    }
+
+    function goToStep1() {
+      setStep(1);
+      document.getElementById('page-1').classList.remove('hidden');
+      document.getElementById('toast-workout-saved').classList.add('hidden');
+    }
+
+    function goToStep2() {
+      if (!document.getElementById('checkbox-consent').checked) {
+        alert('Du må godta samtykket for å delta i aksjonen.');
+        return;
+      }
+
+      var name = document.getElementById('input-name').value || 'Deltaker';
+      var teamMode = document.querySelector('input[name="teamMode"]:checked').value;
+      var teamName = 'Individuell deltaker';
+      if (teamMode === 'existing') {
+        teamName = document.getElementById('select-existing-team').value;
+      } else if (teamMode === 'new') {
+        teamName = document.getElementById('input-new-team').value || 'Nytt lag';
+      }
+
+      document.querySelectorAll('.user-name-display').forEach(function(el) {
+        el.textContent = name;
+      });
+      document.querySelectorAll('.user-team-display').forEach(function(el) {
+        el.textContent = teamName;
+      });
+
+      var labels = { watch: 'Treningsklokke', strava: 'Strava', manual: 'Manuell logg' };
+      document.getElementById('summary-method').textContent = labels[selectedMethod];
+
+      setStep(2);
+      document.getElementById('page-2-' + selectedMethod).classList.remove('hidden');
+    }
+
+    function simulateOAuth() {
+      var status = document.getElementById('oauth-status');
+      status.textContent = '✓ Aktivert';
+      status.className = 'status-pill-ok';
+      var btn = document.getElementById('btn-oauth-manual');
+      btn.textContent = '✓ OpenAthlete-profil er koblet til';
+      btn.style.background = '#047857';
+    }
+
+    function submitManualWorkout() {
+      document.getElementById('toast-workout-saved').classList.remove('hidden');
+      goToLeaderboard();
+    }
+
+    function goToLeaderboard() {
+      setStep(3);
+      document.getElementById('page-3-leaderboard').classList.remove('hidden');
+    }
+
+    function showQuickManualModal() {
+      setStep(2);
+      document.getElementById('page-2-manual').classList.remove('hidden');
+    }
+  </script>
+</body>
+</html>
