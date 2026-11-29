@@ -1,89 +1,89 @@
 <mxfile host="65bd71144e">
     <diagram id="konkret-deployarkitektur" name="Konkret deployarkitektur">
-        <mxGraphModel dx="754" dy="1299" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1200" pageHeight="760" math="0" shadow="0">
+        <mxGraphModel dx="1520" dy="1072" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1200" pageHeight="760" math="0" shadow="0">
             <root>
                 <mxCell id="0"/>
                 <mxCell id="1" parent="0"/>
                 <mxCell id="participant" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=16;align=center;arcSize=12;" value="&lt;b&gt;Deltaker&lt;/b&gt;&lt;br&gt;Mobil / PC" vertex="1">
-                    <mxGeometry height="70" width="340" x="40" y="35" as="geometry"/>
+                    <mxGeometry height="70" width="340" x="10" y="32.5" as="geometry"/>
                 </mxCell>
                 <mxCell id="frontend" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;verticalAlign=top;spacingTop=12;spacingLeft=12;align=left;arcSize=10;" value="&lt;b&gt;Frontend · GitHub Pages&lt;/b&gt;&lt;br&gt;Statisk HTML / CSS / JavaScript&lt;br&gt;&lt;br&gt;• Publiseres fra repoets docs/ ved git push&lt;br&gt;• Magic Link / engangskode og lagvalg&lt;br&gt;• Manuell økt og visning av resultatlister&lt;br&gt;• Bruker kun offentlige klientnøkler" vertex="1">
-                    <mxGeometry height="175" width="340" x="40" y="200" as="geometry"/>
+                    <mxGeometry height="175" width="340" x="10" y="197.5" as="geometry"/>
                 </mxCell>
                 <mxCell id="supabase" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;verticalAlign=top;spacingTop=12;spacingLeft=12;align=left;arcSize=10;" value="&lt;b&gt;Supabase · EU-region&lt;/b&gt;&lt;br&gt;Backend og database&lt;br&gt;&lt;br&gt;• Auth: Magic Link / OTP&lt;br&gt;• PostgreSQL: users, teams, leaderboard&lt;br&gt;• Edge Function: /oauth-callback&lt;br&gt;• Edge Function: /upload-tcx&lt;br&gt;Tokens lagres server-side" vertex="1">
-                    <mxGeometry height="175" width="340" x="430" y="483" as="geometry"/>
+                    <mxGeometry height="175" width="340" x="400" y="480.5" as="geometry"/>
                 </mxCell>
                 <mxCell id="openathlete" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=12;verticalAlign=top;spacingTop=12;spacingLeft=12;align=left;arcSize=10;" value="&lt;b&gt;OpenAthlete · Hosted&lt;/b&gt;&lt;br&gt;Felles klubb og Service Coach-konto&lt;br&gt;&lt;br&gt;• OAuth 2.0 for deltakertilkobling&lt;br&gt;• Mottar manuelle økter via TCX-import&lt;br&gt;• Samler klokke- og Strava-aktiviteter&lt;br&gt;• Club / Coach API for aktivitetsdata" vertex="1">
-                    <mxGeometry height="175" width="340" x="880" y="200" as="geometry"/>
+                    <mxGeometry height="175" width="340" x="850" y="197.5" as="geometry"/>
                 </mxCell>
                 <mxCell id="actions" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=12;verticalAlign=top;spacingTop=12;spacingLeft=12;align=left;arcSize=10;" value="&lt;b&gt;GitHub Actions · Cron&lt;/b&gt;&lt;br&gt;Planlagt workflow hver time&lt;br&gt;&lt;br&gt;• Henter nye aktiviteter fra Club / Coach API&lt;br&gt;• Summerer tid, distanse og høydemeter&lt;br&gt;• Oppdaterer leaderboard i Supabase&lt;br&gt;• Hemmeligheter lagres i repo-secrets" vertex="1">
-                    <mxGeometry height="175" width="340" x="430" y="200" as="geometry"/>
+                    <mxGeometry height="175" width="340" x="400" y="197.5" as="geometry"/>
                 </mxCell>
                 <mxCell id="secrets" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=12;verticalAlign=top;spacingTop=12;spacingLeft=12;align=left;arcSize=10;" value="&lt;b&gt;Konfigurasjon og secrets&lt;/b&gt;&lt;br&gt;&lt;br&gt;Frontend: URL, anon key, client ID, redirect URI&lt;br&gt;Edge Functions: client secret, service role&lt;br&gt;GitHub Actions: coach token, service role&lt;br&gt;&lt;br&gt;Aldri legg hemmelige nøkler i frontend" vertex="1">
-                    <mxGeometry height="128" width="340" x="40" y="610" as="geometry"/>
+                    <mxGeometry height="128" width="340" x="10" y="607.5" as="geometry"/>
                 </mxCell>
                 <mxCell id="participant_frontend" edge="1" parent="1" source="participant" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#4d4d4d;strokeWidth=2;entryX=0.5;entryY=0;entryDx=0;entryDy=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;" target="frontend">
                     <mxGeometry relative="1" as="geometry">
-                        <mxPoint x="210" y="105" as="sourcePoint"/>
-                        <mxPoint x="210" y="190" as="targetPoint"/>
+                        <mxPoint x="180" y="102.5" as="sourcePoint"/>
+                        <mxPoint x="180" y="187.5" as="targetPoint"/>
                     </mxGeometry>
                 </mxCell>
                 <mxCell id="frontend_supabase" edge="1" parent="1" source="frontend" style="rounded=0;orthogonalLoop=1;jettySize=auto;html=1;startArrow=block;startFill=1;endArrow=block;endFill=1;strokeColor=#4d4d4d;strokeWidth=2;entryX=0;entryY=0.5;entryDx=0;entryDy=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;edgeStyle=orthogonalEdgeStyle;" target="supabase">
                     <mxGeometry relative="1" x="-0.1813" as="geometry">
-                        <mxPoint x="380" y="275" as="sourcePoint"/>
-                        <mxPoint x="600" y="190" as="targetPoint"/>
+                        <mxPoint x="350" y="272.5" as="sourcePoint"/>
+                        <mxPoint x="570" y="187.5" as="targetPoint"/>
                     </mxGeometry>
                 </mxCell>
                 <mxCell id="supabase_openathlete" edge="1" parent="1" source="supabase" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;startArrow=block;startFill=1;endArrow=block;endFill=1;strokeColor=#4d4d4d;strokeWidth=2;entryX=0.5;entryY=1;entryDx=0;entryDy=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;" target="openathlete">
                     <mxGeometry relative="1" x="0.0948" as="geometry">
-                        <mxPoint x="770" y="260" as="sourcePoint"/>
-                        <mxPoint x="990" y="190" as="targetPoint"/>
+                        <mxPoint x="740" y="257.5" as="sourcePoint"/>
+                        <mxPoint x="960" y="187.5" as="targetPoint"/>
                     </mxGeometry>
                 </mxCell>
                 <mxCell id="actions_openathlete" edge="1" parent="1" source="actions" style="rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#4d4d4d;strokeWidth=2;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="openathlete">
                     <mxGeometry relative="1" x="0.1917" as="geometry">
-                        <mxPoint x="770" y="570" as="sourcePoint"/>
-                        <mxPoint x="820" y="380" as="targetPoint"/>
+                        <mxPoint x="740" y="567.5" as="sourcePoint"/>
+                        <mxPoint x="790" y="377.5" as="targetPoint"/>
                     </mxGeometry>
                 </mxCell>
                 <mxCell id="label_participant_frontend" parent="1" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=12;labelBackgroundColor=#ffffff;" value="Bruker nettsiden&lt;br&gt;for registrering" vertex="1">
-                    <mxGeometry height="38" width="156" x="190" y="128" as="geometry"/>
+                    <mxGeometry height="38" width="156" x="160" y="125.5" as="geometry"/>
                 </mxCell>
                 <mxCell id="label_frontend_supabase" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=12;labelBackgroundColor=#ffffff;" value="Auth, lagvalg og resultater" vertex="1">
-                    <mxGeometry height="22" width="170" x="130" y="483" as="geometry"/>
+                    <mxGeometry height="22" width="170" x="100" y="480.5" as="geometry"/>
                 </mxCell>
                 <mxCell id="label_supabase_openathlete" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=12;labelBackgroundColor=#ffffff;" value="OAuth-callback / TCX API" vertex="1">
-                    <mxGeometry height="22" width="180" x="820" y="559.5" as="geometry"/>
+                    <mxGeometry height="22" width="180" x="790" y="557" as="geometry"/>
                 </mxCell>
                 <mxCell id="label_actions_openathlete" parent="1" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=12;labelBackgroundColor=#ffffff;" value="Henter aktiviteter&lt;br&gt;hver time" vertex="1">
-                    <mxGeometry height="38" width="55" x="790" y="260" as="geometry"/>
+                    <mxGeometry height="38" width="55" x="760" y="257.5" as="geometry"/>
                 </mxCell>
                 <mxCell id="label_actions_supabase" parent="1" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=12;labelBackgroundColor=#ffffff;" value="Skriver oppdaterte&lt;br&gt;resultater til DB" vertex="1">
-                    <mxGeometry height="38" width="142" x="540" y="403" as="geometry"/>
+                    <mxGeometry height="38" width="142" x="510" y="400.5" as="geometry"/>
                 </mxCell>
                 <mxCell id="STJO8l_ZB7Ky_wt_hvI--2" edge="1" parent="1" source="actions" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;startArrow=block;startFill=1;endArrow=block;endFill=1;strokeColor=#4d4d4d;strokeWidth=2;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="supabase" value="">
                     <mxGeometry relative="1" as="geometry">
-                        <mxPoint x="600" y="360" as="sourcePoint"/>
-                        <mxPoint x="570" y="483" as="targetPoint"/>
+                        <mxPoint x="570" y="357.5" as="sourcePoint"/>
+                        <mxPoint x="540" y="480.5" as="targetPoint"/>
                     </mxGeometry>
                 </mxCell>
                 <mxCell id="STJO8l_ZB7Ky_wt_hvI--9" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=14;arcSize=10;" value="Aktivitetskilder&lt;br&gt;Garmin • Polar • COROS • Suunto • Strava" vertex="1">
-                    <mxGeometry height="85" width="340" x="880" y="27.5" as="geometry"/>
+                    <mxGeometry height="85" width="340" x="850" y="25" as="geometry"/>
                 </mxCell>
                 <mxCell id="STJO8l_ZB7Ky_wt_hvI--10" edge="1" parent="1" source="participant" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#4d4d4d;fontSize=12;labelBackgroundColor=#ffffff;entryX=0;entryY=0.5;entryDx=0;entryDy=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;dashed=1;dashPattern=8 8;" target="STJO8l_ZB7Ky_wt_hvI--9" value="Bruker device for &lt;br&gt;å registrere aktivitet">
                     <mxGeometry relative="1" as="geometry">
                         <mxPoint as="offset"/>
                         <Array as="points"/>
-                        <mxPoint x="880" y="80" as="sourcePoint"/>
-                        <mxPoint x="1240" y="242" as="targetPoint"/>
+                        <mxPoint x="850" y="77.5" as="sourcePoint"/>
+                        <mxPoint x="1210" y="239.5" as="targetPoint"/>
                     </mxGeometry>
                 </mxCell>
                 <mxCell id="STJO8l_ZB7Ky_wt_hvI--11" edge="1" parent="1" source="STJO8l_ZB7Ky_wt_hvI--9" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#4d4d4d;fontSize=12;labelBackgroundColor=#ffffff;entryX=0.5;entryY=0;entryDx=0;entryDy=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;" target="openathlete" value="Automatisk synkronisering">
                     <mxGeometry relative="1" as="geometry">
                         <mxPoint as="offset"/>
                         <Array as="points"/>
-                        <mxPoint x="1140" y="470" as="sourcePoint"/>
-                        <mxPoint x="1140" y="622" as="targetPoint"/>
+                        <mxPoint x="1110" y="467.5" as="sourcePoint"/>
+                        <mxPoint x="1110" y="619.5" as="targetPoint"/>
                     </mxGeometry>
                 </mxCell>
             </root>
