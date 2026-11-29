@@ -26,8 +26,8 @@ For ~200 brukere over en 3–6 ukers kampanjeperiode holder løsningen seg godt 
 | :--- | :--- | :--- | :--- |
 | **Frontend** | **GitHub Pages** | 0 kr | Statisk HTML/CSS/JS legges i `docs/` (eller egen branch) i `hdir/aktivitetsaksjonen` og publiseres automatisk ved `git push`. |
 | **Database & Auth** | **Supabase** (EU-region) | 0 kr | Opprett prosjekt i **EU North (Stockholm)** eller **EU Central (Frankfurt)** for GDPR-etterlevelse. Aktiver passordfri innlogging (Magic Link / OTP) og tabeller for `users`, `teams` og `leaderboard`. |
-| **Serverless API** | **Supabase Edge Functions** | 0 kr | To lette TypeScript/Deno-funksjoner deployeres via Supabase CLI: `/oauth-callback` (utveksler OAuth-kode) og `/upload-tcx` (genererer `.TCX` og laster opp til OpenAthlete). |
-| **Synk-jobb** | **GitHub Actions** (Cron) | 0 kr | En planlagt workflow (`.github/workflows/sync.yml`) kjører hver time, henter nye aktiviteter via OpenAthlete Coach/Club API og oppdaterer resultatlistene i Supabase. |
+| **Serverless API** | **Supabase Edge Functions** | 0 kr | TypeScript/Deno-funksjonene `/oauth-callback` (utveksler OAuth-kode), `/upload-tcx` (genererer `.TCX` og laster opp til OpenAthlete) og `/sync-openathlete` (henter aktiviteter og oppdaterer resultatlistene). |
+| **Synk-jobb** | **Supabase Cron** | 0 kr | Supabase Cron (`pg_cron` + `pg_net`) kaller `/sync-openathlete` hver time. Funksjonen henter nye aktiviteter via OpenAthlete Coach/Club API, summerer metrikker og oppdaterer resultatlistene direkte i Supabase. |
 | **Treningsplattform** | **OpenAthlete (Hosted)** | ~50 kr/mnd | Én dedikert organisasjonskonto (`aktivitetsaksjonen@...`) med Supporter/Coach-plan oppretter klubben og genererer OAuth-app (`CLIENT_ID` / `CLIENT_SECRET`). |
 
 ### Nødvendige miljøvariabler (Secrets)
@@ -37,26 +37,26 @@ For ~200 brukere over en 3–6 ukers kampanjeperiode holder løsningen seg godt 
 * **I Supabase Edge Functions (hemmelige servervariabler):**
   * `OPENATHLETE_CLIENT_SECRET` *(må aldri eksponeres i frontend)*
   * `SUPABASE_SERVICE_ROLE_KEY`
-* **I GitHub Actions (Repository Secrets):**
+* **I Supabase (Edge Function secrets / Vault):**
   * `OPENATHLETE_COACH_TOKEN` (for å lese aktiviteter for klubbens medlemmer)
-  * `SUPABASE_URL` og `SUPABASE_SERVICE_ROLE_KEY`
+  * `SUPABASE_SERVICE_ROLE_KEY` (brukes bare server-side)
 
 ---
 
 ## 3. Sekvensdiagram: OAuth-flyt og aktivitetsregistrering
 
-Diagrammet under viser innlogging, OAuth-kobling mot OpenAthlete og opplasting av manuelle `.TCX`-økter mellom frontend, Supabase og OpenAthlete.
+Diagrammet under viser innlogging, OAuth-kobling mot OpenAthlete, opplasting av manuelle `.TCX`-økter og den timeplanlagte synkroniseringen av aktivitetsdata fra Supabase.
 
 ![Sekvensdiagram for OAuth-flyt og aktivitetsregistrering](./sekvensdiagram-oauth-aktivitetsaksjonen.svg)
 
 [Åpne det redigerbare sekvensdiagrammet i draw.io](./sekvensdiagram-oauth-aktivitetsaksjonen.drawio).
 
-Sekvensen inkluderer både klokke-/Strava-tilkobling og det alternative manuelle `.TCX`-løpet.
+Sekvensen inkluderer klokke-/Strava-tilkobling, det alternative manuelle `.TCX`-løpet og Supabase Cron som utløser Edge Function for å hente nye aktiviteter og oppdatere resultatlisten hver time.
 
 ---
 
 ## 4. Brukeropplevelse og personvern (GDPR)
 
-* **Klokke- og Strava-brukere:** Kobler til enheten sin én gang under *Connections* i OpenAthlete. Alle økter fra Garmin, Polar, COROS, Suunto og Strava (inkl. Apple Watch og Wahoo) synkroniseres deretter automatisk inn i klubben og oppdateres på resultatlisten hver time via GitHub Actions.
+* **Klokke- og Strava-brukere:** Kobler til enheten sin én gang under *Connections* i OpenAthlete. Alle økter fra Garmin, Polar, COROS, Suunto og Strava (inkl. Apple Watch og Wahoo) synkroniseres deretter automatisk inn i klubben. Supabase Cron starter en Edge Function hver time, som henter nye aktiviteter og oppdaterer resultatlisten.
 * **Manuelle brukere:** Aktiverer OpenAthlete-loggen med ett klikk (OAuth) ved påmelding, og logger økter direkte i webappen. Backenden konverterer økten til `.TCX` slik at den teller på lik linje med klokkeøkter.
 * **Personvern og sletting:** Deltakerne samtykker ved påmelding til at summerte metrikker (tid, distanse, høydemeter og antall økter) vises på intern resultatliste. Etter kampanjeslutt (3–6 uker) slettes databasen i Supabase og medlemslisten i OpenAthlete.

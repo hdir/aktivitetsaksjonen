@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1190" viewBox="0 0 1200 1190" role="img" aria-labelledby="title description">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1320" viewBox="0 0 1200 1320" role="img" aria-labelledby="title description">
   <title id="title">Sekvensdiagram for OAuth og aktivitetsregistrering</title>
-  <desc id="description">Sekvensdiagram som viser innlogging, OpenAthlete OAuth-kobling og manuell TCX-opplasting mellom deltaker, GitHub Pages, Supabase Auth og database, Edge Functions og OpenAthlete.</desc>
+  <desc id="description">Sekvensdiagram som viser innlogging, OpenAthlete OAuth-kobling, manuell TCX-opplasting og timeplanlagt synkronisering fra Supabase Cron mellom Edge Functions, Supabase-databasen og OpenAthlete.</desc>
   <defs>
     <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
       <path d="M 0 0 L 10 5 L 0 10 z" fill="#4d4d4d"/>
@@ -30,18 +30,18 @@
   <text x="360" y="87" class="header-text" style="font-weight:400">Frontend Webapp</text>
 
   <rect x="510" y="38" width="180" height="65" class="header" fill="#fff2cc" stroke="#d6b656"/>
-  <text x="600" y="66" class="header-text">Supabase Auth &amp; DB</text>
-  <text x="600" y="87" class="header-text" style="font-weight:400">PostgreSQL · EU</text>
+  <text x="600" y="66" class="header-text">Supabase Auth &amp; Cron</text>
+  <text x="600" y="87" class="header-text" style="font-weight:400">DB · PostgreSQL · EU</text>
 
   <rect x="750" y="38" width="180" height="65" class="header" fill="#fff2cc" stroke="#d6b656"/>
   <text x="840" y="66" class="header-text">Supabase Edge</text>
-  <text x="840" y="87" class="header-text" style="font-weight:400">Functions</text>
+  <text x="840" y="87" class="header-text" style="font-weight:400">Functions incl. sync</text>
 
   <rect x="990" y="38" width="180" height="65" class="header" fill="#f8cecc" stroke="#b85450"/>
   <text x="1080" y="66" class="header-text">OpenAthlete</text>
   <text x="1080" y="87" class="header-text" style="font-weight:400">OAuth &amp; API</text>
 
-  <path d="M 120 103 V 1160 M 360 103 V 1160 M 600 103 V 1160 M 840 103 V 1160 M 1080 103 V 1160" class="lifeline"/>
+  <path d="M 120 103 V 1310 M 360 103 V 1310 M 600 103 V 1310 M 840 103 V 1310 M 1080 103 V 1310" class="lifeline"/>
 
   <rect x="30" y="122" width="1140" height="28" class="phase"/>
   <text x="48" y="141" class="phase-text">Fase 1 · Innlogging og lagvalg</text>
@@ -109,4 +109,24 @@
   <text x="600" y="1089" class="message-label">Bekrefter registreringen</text>
   <path d="M 360 1126 H 120" class="return"/>
   <text x="240" y="1121" class="message-label">Viser bekreftelse til deltakeren</text>
+
+  <rect x="30" y="1150" width="1140" height="28" class="phase"/>
+  <text x="48" y="1169" class="phase-text">Fase 5 · Planlagt oppdatering av aktivitetsdata (hver time)</text>
+  <path d="M 600 1190 H 840" class="message"/>
+  <text x="720" y="1185" class="message-label">
+    <tspan x="720" dy="0">Supabase Cron triggers</tspan>
+    <tspan x="720" dy="14">/sync-openathlete</tspan>
+  </text>
+  <path d="M 840 1220 H 1080" class="message"/>
+  <text x="960" y="1215" class="message-label">
+    <tspan x="960" dy="0">Henter aktiviteter fra</tspan>
+    <tspan x="960" dy="14">Club / Coach API</tspan>
+  </text>
+  <path d="M 1080 1250 H 840" class="return"/>
+  <text x="960" y="1245" class="message-label">Returnerer nye aktiviteter</text>
+  <path d="M 840 1280 H 600" class="message"/>
+  <text x="720" y="1275" class="message-label">
+    <tspan x="720" dy="0">Summerer metrikker og</tspan>
+    <tspan x="720" dy="14">oppdaterer resultatlisten</tspan>
+  </text>
 </svg>
