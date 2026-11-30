@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="no">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#115e59">
+    <title>Aktivitetsaksjonen – Helsedirektoratet</title>
+    <link rel="stylesheet" href="./app.css">
+    <script src="./config.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
+    <script src="./app.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-inner">
+        <div>
+          <p class="eyebrow">Helsedirektoratet</p>
+          <h1>Aktivitetsaksjonen</h1>
+        </div>
+        <p class="campaign-label">Sammen i aktivitet</p>
+      </div>
+    </header>
+
+    <main class="layout">
+      <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+      <section id="configuration-warning" class="panel" hidden>
+        <h2>Appen er ikke konfigurert</h2>
+        <p>Legg inn Supabase-prosjektets URL og anon-nøkkel i <code>src/frontend/config.js</code> før appen publiseres.</p>
+      </section>
+
+      <section id="auth-panel" class="panel narrow" hidden>
+        <h2>Logg inn eller meld deg på</h2>
+        <p class="muted">Vi sender deg en engangskobling på jobb-e-posten din.</p>
+        <form id="login-form" class="stack">
+          <label for="login-email">Jobb-e-post</label>
+          <input id="login-email" name="email" type="email" autocomplete="email" required>
+          <button class="button primary" type="submit">Send innloggingslenke</button>
+        </form>
+      </section>
+
+      <section id="registration-panel" class="panel" hidden>
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Bli med</p>
+            <h2>Opprett deltakerprofil</h2>
+          </div>
+          <button id="sign-out-registration" class="button secondary" type="button">Logg ut</button>
+        </div>
+        <p class="muted">Innlogget som <strong id="registration-email"></strong></p>
+        <form id="registration-form" class="stack">
+          <label for="full-name">Navn</label>
+          <input id="full-name" name="fullName" autocomplete="name" maxlength="100" required>
+
+          <fieldset>
+            <legend>Lag</legend>
+            <label class="choice"><input type="radio" name="teamMode" value="existing" checked> Bli med på et lag</label>
+            <div class="inline-field">
+              <label class="sr-only" for="team-choice">Velg lag</label>
+              <select id="team-choice" name="teamId"></select>
+            </div>
+            <label class="choice"><input type="radio" name="teamMode" value="new"> Opprett et lag</label>
+            <div class="inline-field">
+              <label class="sr-only" for="new-team-name">Nytt lagnavn</label>
+              <input id="new-team-name" name="newTeamName" maxlength="60" placeholder="Lagnavn" disabled>
+            </div>
+            <label class="choice"><input type="radio" name="teamMode" value="individual"> Delta individuelt</label>
+          </fieldset>
+
+          <fieldset>
+            <legend>Hvordan registrerer du aktivitet?</legend>
+            <label class="choice"><input type="radio" name="activityMethod" value="watch" checked> Treningsklokke (Garmin, Polar, COROS eller Suunto)</label>
+            <label class="choice"><input type="radio" name="activityMethod" value="strava"> Strava (inkludert Apple Watch og Wahoo)</label>
+            <label class="choice"><input type="radio" name="activityMethod" value="manual"> Manuell registrering her</label>
+          </fieldset>
+
+          <label class="consent">
+            <input id="consent" type="checkbox" required>
+            <span>Jeg samtykker til at summerte aktivitetsdata vises på den interne resultatlisten. Dataene slettes etter aksjonen.</span>
+          </label>
+          <button class="button primary" type="submit">Fullfør påmelding</button>
+        </form>
+      </section>
+
+      <section id="dashboard" hidden>
+        <section class="panel">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Deltaker</p>
+              <h2 id="welcome-heading">Velkommen</h2>
+              <p id="profile-team" class="muted"></p>
+            </div>
+            <button id="sign-out" class="button secondary" type="button">Logg ut</button>
+          </div>
+          <div class="connection-card">
+            <div>
+              <strong>OpenAthlete</strong>
+              <p id="connection-status" class="muted">Sjekker tilkobling …</p>
+            </div>
+            <button id="connect-openathlete" class="button secondary" type="button">Koble til OpenAthlete</button>
+          </div>
+          <p id="openathlete-help" class="help-text"></p>
+          <a id="openathlete-join-link" class="join-link" hidden target="_blank" rel="noopener noreferrer">Åpne klubbens OpenAthlete-invitasjon ↗</a>
+        </section>
+
+        <section id="manual-activity-panel" class="panel">
+          <p class="eyebrow">Manuell registrering</p>
+          <h2>Legg inn en økt</h2>
+          <p class="muted">Økten importeres til OpenAthlete. Den vises i resultatlisten når neste synkronisering er kjørt.</p>
+          <form id="activity-form" class="stack">
+            <div class="form-grid">
+              <div>
+                <label for="activity-sport">Aktivitet</label>
+                <select id="activity-sport" required>
+                  <option value="Running">Løping</option>
+                  <option value="Walking">Gange / tur</option>
+                  <option value="Biking">Sykling</option>
+                  <option value="Other">Styrke / annet</option>
+                </select>
+              </div>
+              <div>
+                <label for="activity-date">Dato</label>
+                <input id="activity-date" type="date" required>
+              </div>
+              <div>
+                <label for="activity-duration">Varighet (minutter)</label>
+                <input id="activity-duration" type="number" min="1" max="1440" step="1" required>
+              </div>
+              <div>
+                <label for="activity-distance">Distanse (km, valgfritt)</label>
+                <input id="activity-distance" type="number" min="0" max="1000" step="0.01">
+              </div>
+              <div>
+                <label for="activity-elevation">Høydemeter (valgfritt)</label>
+                <input id="activity-elevation" type="number" min="0" max="100000" step="1">
+              </div>
+            </div>
+            <button class="button primary" type="submit">Importer økt</button>
+          </form>
+        </section>
+
+        <section class="panel">
+          <div class="section-heading leaderboard-heading">
+            <div>
+              <p class="eyebrow">Aksjonen</p>
+              <h2>Resultatliste for lag</h2>
+            </div>
+            <label class="sort-control" for="leaderboard-sort">Sorter
+              <select id="leaderboard-sort">
+                <option value="duration">Aktivitetstid</option>
+                <option value="distance">Distanse</option>
+                <option value="elevation">Høydemeter</option>
+              </select>
+            </label>
+          </div>
+          <p id="leaderboard-updated" class="muted small"></p>
+          <div id="leaderboard" class="leaderboard" aria-live="polite"></div>
+        </section>
+      </section>
+    </main>
+    <footer><p>Aktivitetsaksjonen · Kontakt arrangørene ved spørsmål om data eller sletting.</p></footer>
+  </body>
+</html>

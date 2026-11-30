@@ -54,3 +54,7 @@ PROBLEM: Det er ikke noen høydemeter med i club-dashboard statistikken.
 PROBLEM: Ingen gruppeadministrasjon som fungerer for medlemmer i en klubb
 
 * Knytte gruppeadministrasjon til en ekstern applikasjon?
+
+### Appens kildekode
+
+Se [oppsett og deployveiledning](docs/APP-SETUP.md). Frontend-koden ligger i `src/frontend/`, og Supabase-migreringer og Edge Functions ligger i `src/supabase/`. Den klikkbare onboarding-demoen ligger i [docs/demo.html](docs/demo.html).

@@ -1,0 +1,117 @@
+import { authenticatedUser, errorResponse, handleOptions, isRecord, jsonResponse, readResponseError, serviceClient } from "../_shared/http.ts";
+import { userAccessToken } from "../_shared/openathlete.ts";
+
+type ActivityInput = {
+  idempotency_key: string;
+  sport: string;
+  date: string;
+  duration_minutes: number;
+  distance_meters: number | null;
+  elevation_meters: number | null;
+};
+
+function validateInput(value: unknown): ActivityInput {
+  if (!isRecord(value)) throw new Error("Ugyldige aktivitetsdata.");
+  const key = value.idempotency_key;
+  const sport = value.sport;
+  const date = value.date;
+  const duration = Number(value.duration_minutes);
+  const distance = value.distance_meters === null ? null : Number(value.distance_meters);
+  const elevation = value.elevation_meters === null ? null : Number(value.elevation_meters);
+  if (typeof key !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(key)) {
+    throw new Error("Ugyldig idempotency-nøkkel.");
+  }
+  if (!["Running", "Walking", "Biking", "Other"].includes(String(sport))) throw new Error("Ugyldig aktivitetstype.");
+  if (typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(`${date}T00:00:00Z`))) {
+    throw new Error("Ugyldig aktivitetsdato.");
+  }
+  if (!Number.isInteger(duration) || duration < 1 || duration > 1440) throw new Error("Varigheten må være mellom 1 og 1440 minutter.");
+  if (distance !== null && (!Number.isFinite(distance) || distance < 0 || distance > 1_000_000)) throw new Error("Ugyldig distanse.");
+  if (elevation !== null && (!Number.isFinite(elevation) || elevation < 0 || elevation > 100_000)) throw new Error("Ugyldige høydemeter.");
+  if (Date.parse(`${date}T00:00:00Z`) > Date.now()) throw new Error("Datoen kan ikke være i fremtiden.");
+  return {
+    idempotency_key: key,
+    sport: String(sport),
+    date,
+    duration_minutes: duration,
+    distance_meters: distance,
+    elevation_meters: elevation,
+  };
+}
+
+function xmlEscape(value: string): string {
+  return value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&apos;");
+}
+
+function makeTcx(input: ActivityInput): string {
+  const start = new Date(`${input.date}T12:00:00.000Z`);
+  const end = new Date(start.getTime() + input.duration_minutes * 60_000);
+  const sport = input.sport === "Running" ? "Running" : input.sport === "Biking" ? "Biking" : "Other";
+  const distance = input.distance_meters ?? 0;
+  const elevationNote = input.elevation_meters === null ? "" : `Høydemeter: ${input.elevation_meters}`;
+  const name = input.sport === "Other" ? "Manuell treningsøkt" : `Manuell økt – ${input.sport}`;
+  return `<?xml version="1.0" encoding="UTF-8"?>` +
+    `<TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2 http://www.garmin.com/xmlschemas/TrainingCenterDatabasev2.xsd">` +
+    `<Activities><Activity Sport="${sport}"><Id>${start.toISOString()}</Id><Lap StartTime="${start.toISOString()}">` +
+    `<TotalTimeSeconds>${input.duration_minutes * 60}</TotalTimeSeconds><DistanceMeters>${distance}</DistanceMeters>` +
+    `<Calories>0</Calories><Intensity>Active</Intensity><TriggerMethod>Manual</TriggerMethod>` +
+    `<Track><Trackpoint><Time>${start.toISOString()}</Time><DistanceMeters>0</DistanceMeters></Trackpoint>` +
+    `<Trackpoint><Time>${end.toISOString()}</Time><DistanceMeters>${distance}</DistanceMeters></Trackpoint></Track>` +
+    `</Lap><Notes>${xmlEscape(elevationNote || name)}</Notes></Activity></Activities></TrainingCenterDatabase>`;
+}
+
+Deno.serve(async (request) => {
+  const options = handleOptions(request);
+  if (options) return options;
+  if (request.method !== "POST") return errorResponse(request, "Metoden støttes ikke.", 405);
+
+  try {
+    const user = await authenticatedUser(request);
+    const input = validateInput(await request.json());
+    const supabase = serviceClient();
+    const { data: existing, error: existingError } = await supabase
+      .from("manual_activity_metrics")
+      .select("id")
+      .eq("user_id", user.id)
+      .eq("idempotency_key", input.idempotency_key)
+      .maybeSingle();
+    if (existingError) throw new Error(`Kunne ikke kontrollere gjentatt innsending: ${existingError.message}`);
+    if (existing) return jsonResponse(request, { imported: true, already_imported: true });
+
+    const { data: campaign, error: campaignError } = await supabase
+      .from("campaign_settings")
+      .select("start_date, end_date")
+      .eq("id", true)
+      .single();
+    if (campaignError) throw new Error(`Kampanjeperioden kunne ikke leses: ${campaignError.message}`);
+    const campaignEnd = campaign.end_date || new Date().toISOString().slice(0, 10);
+    if (input.date < campaign.start_date || input.date > campaignEnd) {
+      throw new Error("Aktivitetsdatoen må være innenfor kampanjeperioden.");
+    }
+
+    const accessToken = await userAccessToken(user.id);
+    const form = new FormData();
+    form.set("file", new Blob([makeTcx(input)], { type: "application/vnd.garmin.tcx+xml" }), "aktivitetsaksjonen.tcx");
+    form.set("name", input.sport === "Other" ? "Manuell treningsøkt" : `Manuell økt – ${input.sport}`);
+    form.set("sport", input.sport === "Running" ? "Running" : input.sport === "Biking" ? "Biking" : "Other");
+    const importUrl = new URL("/activity-import/tcx", Deno.env.get("OPENATHLETE_API_BASE_URL") || "https://api.openathlete.org");
+    const response = await fetch(importUrl, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${accessToken}` },
+      body: form,
+    });
+    if (!response.ok) throw new Error(`OpenAthlete-import feilet (${await readResponseError(response)}).`);
+
+    const { error: saveError } = await supabase.from("manual_activity_metrics").insert({
+      user_id: user.id,
+      idempotency_key: input.idempotency_key,
+      activity_date: input.date,
+      elevation_meters: input.elevation_meters ?? 0,
+    });
+    if (saveError) throw new Error(`Økten ble importert, men høydemeter kunne ikke lagres: ${saveError.message}`);
+    return jsonResponse(request, { imported: true });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Kunne ikke importere aktiviteten.";
+    return errorResponse(request, message, 400);
+  }
+});

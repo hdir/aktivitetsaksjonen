@@ -4,9 +4,9 @@ Dette dokumentet beskriver utkast til tekniske arkitekturen, hosting- og deployo
 
 ## Demo app
 
-Demo av hvordan brukerne kan oppleve onboarding i appen.  
+Appens kildekode og oppsett er beskrevet i [APP-SETUP.md](./APP-SETUP.md). Frontend-koden ligger i `src/frontend/`.
 
-[DEMO APP](demo.html)  
+[Åpne onboarding-demoen](./demo.html)
 
 ## 1. Overordnet arkitektur
 
@@ -24,7 +24,7 @@ For ~200 brukere over en 3–6 ukers kampanjeperiode holder løsningen seg godt 
 
 | Komponent | Tjeneste | Kostnad | Deployering og oppsett |
 | :--- | :--- | :--- | :--- |
-| **Frontend** | **GitHub Pages** | 0 kr | Statisk HTML/CSS/JS legges i `docs/` (eller egen branch) i `hdir/aktivitetsaksjonen` og publiseres automatisk ved `git push`. |
+| **Frontend** | **GitHub Pages** | 0 kr | Kildekoden ligger i `src/frontend/`. GitHub Actions bygger og publiserer appen og dokumentasjonen til Pages ved `git push`. |
 | **Database & Auth** | **Supabase** (EU-region) | 0 kr | Opprett prosjekt i **EU North (Stockholm)** eller **EU Central (Frankfurt)** for GDPR-etterlevelse. Aktiver passordfri innlogging (Magic Link / OTP) og tabeller for `users`, `teams` og `leaderboard`. |
 | **Serverless API** | **Supabase Edge Functions** | 0 kr | TypeScript/Deno-funksjonene `/oauth-callback` (utveksler OAuth-kode), `/upload-tcx` (genererer `.TCX` og laster opp til OpenAthlete) og `/sync-openathlete` (henter aktiviteter og oppdaterer resultatlistene). |
 | **Synk-jobb** | **Supabase Cron** | 0 kr | Supabase Cron (`pg_cron` + `pg_net`) kaller `/sync-openathlete` hver time. Funksjonen henter nye aktiviteter via OpenAthlete Coach/Club API, summerer metrikker og oppdaterer resultatlistene direkte i Supabase. |
