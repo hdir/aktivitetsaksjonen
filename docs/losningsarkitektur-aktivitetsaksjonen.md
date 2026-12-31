@@ -24,14 +24,19 @@ Løsningen bruker **OpenAthlete (hosted)** som én felles treningsdatabase for a
 
 ## 3. Kort beskrivelse av brukeropplevelsen
 
-Alle ansatte starter på **én felles nettside**, melder seg på, velger eller oppretter lag (sperret på maks 5–6 personer) og godtar personvernsamtykke. Deretter deles opplevelsen i tre enkle løp:
+Alle ansatte starter på **én felles nettside**, melder seg på, velger eller oppretter lag (sperret på maks 5–6 personer) og godtar personvernsamtykke. Deretter deles opplevelsen i fire enkle løp:
 
 * **Klokkebrukere (Garmin, Polar, COROS, Suunto):**
   * *Oppstart (2 min):* Klikker seg videre til OpenAthlete via klubblenken og kobler til klokkemerket sitt én gang under *Connections*.
   * *I aksjonen:* Trener som vanlig. Klokken synkroniserer automatisk til OpenAthlete og inn på resultatlisten innen få minutter.
-* **Strava-brukere (inkl. Apple Watch og Wahoo):**
+* **Apple Watch-brukere:**
+  * *Oppstart (2 min):* Klikker seg videre til OpenAthlete via klubblenken, installerer OpenAthlete-appen på iPhone og gir appen tilgang til treningsøkter i Apple Health.
+  * *I aksjonen:* Trener som vanlig. iOS-appen importerer øktene direkte til OpenAthlete (`POST /activity-import/apple-health`), uten at Strava trengs.
+* **Eksisterende Strava-brukere og Wahoo-brukere:**
   * *Oppstart (2 min):* Klikker seg videre til OpenAthlete via klubblenken og kobler til sin Strava-konto én gang under *Connections*.
-  * *I aksjonen:* Økter fra Apple Watch eller Wahoo som går til Strava hentes automatisk inn i OpenAthlete og videre til resultatlisten.
+  * *I aksjonen:* Økter som går til Strava, inkludert Wahoo-økter, hentes automatisk inn i OpenAthlete og videre til resultatlisten. Wahoo-brukere trenger Strava fordi OpenAthlete ikke har direkte Wahoo-integrasjon.
 * **Manuelle brukere (uten klokke/app):**
   * *Oppstart (1 min):* Klikker «Aktiver treningslogg» (OAuth mot OpenAthlete) én gang under påmelding.
   * *I aksjonen:* Åpner webappen når de har gått tur eller trent styrke, fyller ut dato, varighet, distanse og eventuelt høydemeter, og trykker *Lagre*. Backenden lager en `.TCX`-fil i bakgrunnen slik at økten teller på lik linje med klokkeøkter. *(Også klokkebrukere har tilgang til denne knappen hvis de glemmer klokken en dag.)*
+
+Uansett løp ser deltakeren listen **«Mine aktiviteter som teller»** på resultatsiden. Den viser hver fullførte aktivitet i aksjonsperioden med kilde, og summen av dem, slik at deltakeren kan kontrollere bidraget sitt og unngå dobbeltregistrering. Se [løsningsbeskrivelsen](../losning.md#råd-til-deltakerne) for råd om hvilket løp som passer for hvem.

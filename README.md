@@ -23,14 +23,11 @@ Enklest mulig onboarding for brukerne, de skal helst kunne forholde seg til en a
   * Polar  
   * Wahoo  
   * Apple Watch  
-* To muligheter for manuell registrering:  
-  * Via webappen  
-  * Legge dette inn i Strava for de som foretrekker det
-  * (openathlete tilbyr ikke støtte for å registrere aktivitet manuelt)  
+* Manuell registrering skal bare skje direkte i webappen. Se [løsningsbeskrivelsen](./losning.md).
 
 ### Forslag til løsning
 
-Benytte [OpenAthlete](https://openathlete.org/) som grunnleggende plattform. Lage en lokal løsning for resultatlister som benytter OpenAthlete sitt API for å hente data, organisere lag(?) og sette opp resultatlister. Open Athlete integrerer mot Garmin, Polar, Corus, Suunto og Strava (men mangler Wahoo). Det er også egen app for Android (IOS kommer).
+Benytte [OpenAthlete](https://openathlete.org/) som grunnleggende plattform. Lage en lokal løsning for resultatlister som benytter OpenAthlete sitt API for å hente data, organisere lag(?) og sette opp resultatlister. OpenAthlete integrerer mot Garmin, Polar, COROS, Suunto og Strava, og har apper for Android og iOS. iOS-appen importerer Apple Watch-økter direkte fra Apple Health, så bare eksisterende Strava-brukere og Wahoo-brukere (som mangler direkte integrasjon) trenger Strava-integrasjonen.
 
 * Bruke [Club API](https://api.openathlete.org/docs#/Clubs) for å hente data til resultatlister?
 * Bruke [Coach API](https://api.openathlete.org/docs#/Coach) for å hente data til resultatlister?

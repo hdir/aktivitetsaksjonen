@@ -28,7 +28,7 @@
   <text x="62" y="222" class="title">Frontend</text>
   <text x="62" y="246" class="subtitle">Webapp på GitHub Pages / Vercel</text>
   <text x="62" y="272" class="small-body">• Påmelding, samtykke og lagvalg (maks. 5–6 per lag)</text>
-  <text x="62" y="294" class="small-body">• Koble til OpenAthlete og/eller Strava/device</text>
+  <text x="62" y="294" class="small-body">• Koble klokke, Apple Watch eller Strava til OpenAthlete</text>
   <text x="62" y="316" class="small-body">• Manuell registrering som genererer .TCX</text>
   <text x="62" y="338" class="small-body">• Resultatlister: tid, distanse og høydemeter</text>
 
@@ -48,8 +48,9 @@
   <text x="592" y="606" class="small-body">• API for klubb-/coach-aktiviteter og .TCX-import</text>
 
   <rect x="570" y="232.5" width="340" height="85" class="node" fill="#f5f5f5" stroke="#666"/>
-  <text x="740" y="262" text-anchor="middle" class="title">Aktivitetskilder</text>
-  <text x="740" y="286" text-anchor="middle" class="body">Garmin · Polar · COROS · Suunto · Strava</text>
+  <text x="740" y="256" text-anchor="middle" class="title">Aktivitetskilder</text>
+  <text x="740" y="279" text-anchor="middle" class="body">Garmin · Polar · COROS · Suunto</text>
+  <text x="740" y="300" text-anchor="middle" class="body">Apple Watch (iOS-app) · Strava / Wahoo</text>
 
   <path d="M 210 105 V 190" class="single-connector"/>
   <rect x="218" y="128" width="156" height="38" class="label-bg"/>

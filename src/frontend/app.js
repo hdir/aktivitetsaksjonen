@@ -102,7 +102,7 @@
       ? "Koble til på nytt"
       : "Koble til OpenAthlete";
     elements["openathlete-help"].textContent = config.openAthleteJoinUrl
-      ? "Koble først OpenAthlete-kontoen din til klubbens invitasjonslenke hvis du bruker klokke eller Strava."
+      ? "Koble først OpenAthlete-kontoen din til klubbens invitasjonslenke hvis du bruker klokke, Apple Watch eller Strava."
       : "Be arrangørene om klubbens OpenAthlete-invitasjonslenke.";
     elements["openathlete-join-link"].hidden = !config.openAthleteJoinUrl;
     if (config.openAthleteJoinUrl) elements["openathlete-join-link"].href = config.openAthleteJoinUrl;

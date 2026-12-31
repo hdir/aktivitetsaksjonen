@@ -87,9 +87,9 @@
   <rect x="30" y="748" width="1140" height="28" class="phase"/>
   <text x="48" y="767" class="phase-text">Fase 4 · Videre bruk (alternative aktivitetsløp)</text>
   <rect x="30" y="788" width="1140" height="24" class="subphase"/>
-  <text x="48" y="805" class="subphase-text">Klokke / Strava</text>
+  <text x="48" y="805" class="subphase-text">Klokke / Apple Watch / Strava</text>
   <path d="M 120 828 H 1080" class="message"/>
-  <text x="600" y="823" class="message-label">Kobler Garmin, Polar, COROS, Suunto eller Strava én gang i Connections</text>
+  <text x="600" y="823" class="message-label">Kobler Garmin, Polar, COROS, Suunto eller Strava/Wahoo i Connections, eller Apple Health i iOS-appen</text>
 
   <rect x="30" y="860" width="1140" height="24" class="subphase"/>
   <text x="48" y="877" class="subphase-text">Manuell økt · .TCX</text>

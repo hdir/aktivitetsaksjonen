@@ -304,6 +304,42 @@
     .team-row.user-team { border-color: #5eead4; background: #f0fdfa; }
     .team-meta { font-size: 12px; color: #64748b; }
     .team-score { font-size: 14px; font-weight: 700; color: #115e59; }
+    .advice-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      font-size: 12px;
+      color: #334155;
+    }
+    .advice-box summary { font-weight: 700; color: #0f172a; cursor: pointer; font-size: 13px; }
+    .advice-box ul { margin: 8px 0 0 18px; }
+    .advice-box li { margin-bottom: 4px; }
+    .activity-summary { font-size: 12px; color: #64748b; margin-bottom: 10px; }
+    .activity-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .activity-row:last-child { border-bottom: none; }
+    .activity-list { border: 1px solid #e2e8f0; border-radius: 12px; margin-bottom: 8px; }
+    .activity-title { font-size: 13px; font-weight: 700; color: #0f172a; }
+    .activity-meta { font-size: 12px; color: #64748b; }
+    .source-pill {
+      font-size: 11px;
+      font-weight: 600;
+      background: #e0f2fe;
+      color: #075985;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .source-pill.manual { background: #fef3c7; color: #92400e; }
+    .rules-note { font-size: 11px; color: #64748b; margin-bottom: 16px; }
     .link-btn {
       background: none;
       border: none;
@@ -384,6 +420,17 @@
       <h2>Steg 2: Hvordan vil du registrere økter?</h2>
       <p class="subtitle">Du kan også legge inn økter manuelt senere hvis du glemmer klokken.</p>
 
+      <details class="advice-box">
+        <summary>💡 Hvilket valg passer for meg?</summary>
+        <ul>
+          <li><strong>Garmin, Polar, COROS eller Suunto:</strong> Koble klokken direkte. Ikke koble Strava i tillegg.</li>
+          <li><strong>Apple Watch:</strong> Bruk OpenAthlete-appen på iPhone. Du trenger ikke Strava.</li>
+          <li><strong>Bruker allerede Strava eller har Wahoo:</strong> Koble Strava som eneste kilde.</li>
+          <li><strong>Uten klokke, eller vil ikke dele treningsdata fra klokke/app:</strong> Registrer øktene manuelt i denne appen.</li>
+          <li><strong>Glemt klokken en dag?</strong> Registrer bare den økten manuelt, og sjekk «Mine aktiviteter som teller» så du ikke registrerer samme økt to ganger.</li>
+        </ul>
+      </details>
+
       <div id="card-watch" class="method-card selected" onclick="selectMethod('watch')">
         <span class="method-icon">⌚</span>
         <div>
@@ -392,11 +439,19 @@
         </div>
       </div>
 
+      <div id="card-apple" class="method-card" onclick="selectMethod('apple')">
+        <span class="method-icon">⌚</span>
+        <div>
+          <div class="method-title">Jeg bruker Apple Watch</div>
+          <div class="method-desc">OpenAthlete-appen på iPhone henter øktene direkte fra Apple Health – ingen Strava nødvendig.</div>
+        </div>
+      </div>
+
       <div id="card-strava" class="method-card" onclick="selectMethod('strava')">
         <span class="method-icon">📱</span>
         <div>
-          <div class="method-title">Jeg bruker Strava / Apple Watch / Wahoo</div>
-          <div class="method-desc">Henter øktene dine automatisk via din Strava-konto.</div>
+          <div class="method-title">Jeg bruker Strava eller Wahoo</div>
+          <div class="method-desc">For deg som allerede bruker Strava, eller har Wahoo-enhet som synker til Strava.</div>
         </div>
       </div>
 
@@ -458,7 +513,43 @@
       </div>
     </section>
 
-    <!-- SIDE 2B: STRAVA -->
+    <!-- SIDE 2B: APPLE WATCH -->
+    <section id="page-2-apple" class="page-section hidden">
+      <div class="banner-success">
+        <strong>Påmelding bekreftet!</strong><br>
+        Velkommen, <strong class="user-name-display">Ola</strong>! Lag: <strong class="user-team-display">Raske Føtter</strong>
+      </div>
+
+      <h2>⌚ Koble til Apple Watch</h2>
+      <p class="subtitle">Gjør disse stegene én gang, så importeres øktene fra Apple Watch automatisk via Apple Health:</p>
+
+      <div class="step-card">
+        <div class="step-card-header">
+          <span class="step-num">1</span>
+          <h3>Koble deg til OpenAthlete-klubben</h3>
+        </div>
+        <p>Opprett en gratis konto eller logg inn på OpenAthlete via klubblenken vår:</p>
+        <button class="btn-dark" onclick="alert('Åpner OpenAthlete klubbinvitasjon i ny fane')">Åpne OpenAthlete og bli med i klubben ↗</button>
+      </div>
+
+      <div class="step-card">
+        <div class="step-card-header">
+          <span class="step-num">2</span>
+          <h3>Installer OpenAthlete-appen på iPhone</h3>
+        </div>
+        <p>Last ned OpenAthlete fra App Store, logg inn med samme konto og gi appen tilgang til <strong>treningsøkter i Apple Health</strong>. Appen importerer deretter øktene fra Apple Watch direkte til OpenAthlete.</p>
+        <div class="tip-box">
+          <strong>Tips:</strong> Du trenger ikke Strava. Hvis du likevel synker Apple Watch til Strava, kobler du bare én av dem til OpenAthlete for å unngå dobbeltregistrering.
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-secondary" onclick="goToStep1()">← Tilbake</button>
+        <button class="btn-primary" onclick="goToLeaderboard()">Ferdig – se resultater ✓</button>
+      </div>
+    </section>
+
+    <!-- SIDE 2C: STRAVA -->
     <section id="page-2-strava" class="page-section hidden">
       <div class="banner-success">
         <strong>Påmelding bekreftet!</strong><br>
@@ -466,7 +557,7 @@
       </div>
 
       <h2>📱 Koble til via Strava</h2>
-      <p class="subtitle">Slik henter vi øktene dine automatisk fra Strava (inkludert Apple Watch og Wahoo):</p>
+      <p class="subtitle">For deg som allerede bruker Strava, eller har en Wahoo-enhet som synkroniserer til Strava:</p>
 
       <div class="step-card">
         <div class="step-card-header">
@@ -484,7 +575,7 @@
         </div>
         <p>Gå til <strong>Connections</strong> i menyen på OpenAthlete, finn <strong>Strava</strong>, og trykk <strong>Connect</strong>. Logg inn med din Strava-bruker og godkjenn tilgangen.</p>
         <div class="tip-box" style="background: #ffffff; border-color: #cbd5e1; color: #334155;">
-          <strong>Apple Watch / Wahoo:</strong> Så lenge øktene dine synkroniseres til Strava som vanlig, dukker de opp i aksjonen vår innen få minutter.
+          <strong>Wahoo:</strong> OpenAthlete har ikke direkte Wahoo-integrasjon. Så lenge øktene dine synkroniseres til Strava som vanlig, dukker de opp i aksjonen vår innen få minutter. Bruker du Apple Watch, velg heller Apple Watch-løpet.
         </div>
       </div>
 
@@ -494,7 +585,7 @@
       </div>
     </section>
 
-    <!-- SIDE 2C: MANUELL REGISTRERING -->
+    <!-- SIDE 2D: MANUELL REGISTRERING -->
     <section id="page-2-manual" class="page-section hidden">
       <div class="banner-success">
         <strong>Påmelding bekreftet!</strong><br>
@@ -608,6 +699,11 @@
         <div class="team-score" style="color: #334155;">39t 50m</div>
       </div>
 
+      <h2 style="margin: 20px 0 4px;">Mine aktiviteter som teller</h2>
+      <div id="activity-summary" class="activity-summary"></div>
+      <div id="activity-list" class="activity-list"></div>
+      <p class="rules-note">Bare fullførte aktiviteter i aksjonsperioden teller. Planlagte økter teller ikke, og samme økt fra flere kilder telles én gang. Listen er bare synlig for deg; resultatlisten viser kun summer.</p>
+
       <div style="text-align: center; margin-top: 16px;">
         <button class="link-btn" style="color: #64748b; font-size: 12px;" onclick="goToStep1()">↻ Start onboarding på nytt (demo)</button>
       </div>
@@ -619,7 +715,7 @@
 
     function selectMethod(method) {
       selectedMethod = method;
-      ['watch', 'strava', 'manual'].forEach(function(m) {
+      ['watch', 'apple', 'strava', 'manual'].forEach(function(m) {
         var card = document.getElementById('card-' + m);
         if (m === method) {
           card.classList.add('selected');
@@ -636,7 +732,7 @@
     }
 
     function setStep(step) {
-      ['page-1', 'page-2-watch', 'page-2-strava', 'page-2-manual', 'page-3-leaderboard'].forEach(function(id) {
+      ['page-1', 'page-2-watch', 'page-2-apple', 'page-2-strava', 'page-2-manual', 'page-3-leaderboard'].forEach(function(id) {
         document.getElementById(id).classList.add('hidden');
       });
       [1, 2, 3].forEach(function(n) {
@@ -672,7 +768,7 @@
         el.textContent = teamName;
       });
 
-      var labels = { watch: 'Treningsklokke', strava: 'Strava', manual: 'Manuell logg' };
+      var labels = { watch: 'Treningsklokke', apple: 'Apple Watch', strava: 'Strava', manual: 'Manuell logg' };
       document.getElementById('summary-method').textContent = labels[selectedMethod];
 
       setStep(2);
@@ -689,12 +785,94 @@
     }
 
     function submitManualWorkout() {
+      var hours = parseInt(document.getElementById('manual-hours').value, 10) || 0;
+      var minutes = parseInt(document.getElementById('manual-minutes').value, 10) || 0;
+      var durationMinutes = hours * 60 + minutes;
+      if (durationMinutes <= 0) {
+        alert('Oppgi varighet for økten.');
+        return;
+      }
+      var sportSelect = document.getElementById('manual-sport');
+      var distance = parseFloat(document.getElementById('manual-distance').value);
+      var elevation = parseInt(document.getElementById('manual-elevation').value, 10);
+      manualActivities.push({
+        date: document.getElementById('manual-date').value,
+        sport: sportSelect.options[sportSelect.selectedIndex].text,
+        minutes: durationMinutes,
+        km: isNaN(distance) ? 0 : distance,
+        hm: isNaN(elevation) ? 0 : elevation,
+        source: 'Manuell (webapp)'
+      });
       document.getElementById('toast-workout-saved').classList.remove('hidden');
       goToLeaderboard();
     }
 
+    var manualActivities = [];
+    var syncedActivities = [
+      { date: '2026-04-30', sport: 'Løping', minutes: 42, km: 7.8, hm: 65 },
+      { date: '2026-04-28', sport: 'Gange / Tur', minutes: 55, km: 4.6, hm: 120 },
+      { date: '2026-04-27', sport: 'Sykling', minutes: 75, km: 24.5, hm: 210 }
+    ];
+    var sourceLabels = { watch: 'Garmin', apple: 'Apple Watch', strava: 'Strava' };
+
+    function formatMinutes(total) {
+      return Math.floor(total / 60) + 't ' + String(total % 60).padStart(2, '0') + 'm';
+    }
+
+    function renderActivities() {
+      var source = sourceLabels[selectedMethod];
+      var activities = manualActivities.slice();
+      if (source) {
+        syncedActivities.forEach(function(a) {
+          activities.push(Object.assign({ source: source }, a));
+        });
+      }
+      activities.sort(function(a, b) { return b.date.localeCompare(a.date); });
+
+      var list = document.getElementById('activity-list');
+      list.textContent = '';
+      var totals = { minutes: 0, km: 0, hm: 0 };
+      activities.forEach(function(a) {
+        totals.minutes += a.minutes;
+        totals.km += a.km;
+        totals.hm += a.hm;
+
+        var row = document.createElement('div');
+        row.className = 'activity-row';
+        var info = document.createElement('div');
+        var title = document.createElement('div');
+        title.className = 'activity-title';
+        title.textContent = a.sport;
+        var meta = document.createElement('div');
+        meta.className = 'activity-meta';
+        var parts = [a.date.split('-').reverse().join('.'), formatMinutes(a.minutes)];
+        if (a.km) parts.push(a.km.toFixed(1).replace('.', ',') + ' km');
+        if (a.hm) parts.push(a.hm + ' hm');
+        meta.textContent = parts.join(' • ');
+        info.appendChild(title);
+        info.appendChild(meta);
+        var pill = document.createElement('span');
+        pill.className = 'source-pill' + (a.source === source ? '' : ' manual');
+        pill.textContent = a.source;
+        row.appendChild(info);
+        row.appendChild(pill);
+        list.appendChild(row);
+      });
+
+      if (activities.length === 0) {
+        var empty = document.createElement('div');
+        empty.className = 'activity-row activity-meta';
+        empty.textContent = 'Ingen aktiviteter ennå. Registrer en økt med «+ Manuell økt».';
+        list.appendChild(empty);
+      }
+
+      document.getElementById('activity-summary').textContent = activities.length + ' økter • ' +
+        formatMinutes(totals.minutes) + ' • ' + totals.km.toFixed(1).replace('.', ',') + ' km • ' + totals.hm + ' hm';
+    }
+
     function goToLeaderboard() {
       setStep(3);
+      renderActivities();
       document.getElementById('page-3-leaderboard').classList.remove('hidden');
     }
 

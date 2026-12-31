@@ -43,13 +43,28 @@ function xmlEscape(value: string): string {
   return value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&apos;");
 }
 
+const sportLabels: Record<string, string> = {
+  Running: "løping",
+  Walking: "gange",
+  Biking: "sykling",
+  Other: "styrke / annet",
+};
+
+// Name and notes are shown in OpenAthlete and mark the activity as registered manually in our app.
+function activityName(input: ActivityInput): string {
+  return `Aktivitetsaksjonen: manuell økt (${sportLabels[input.sport]})`;
+}
+
+function activityNotes(input: ActivityInput): string {
+  const elevation = input.elevation_meters === null ? "" : ` Høydemeter: ${input.elevation_meters}.`;
+  return `Registrert manuelt i Aktivitetsaksjonen (Helsedirektoratet).${elevation}`;
+}
+
 function makeTcx(input: ActivityInput): string {
   const start = new Date(`${input.date}T12:00:00.000Z`);
   const end = new Date(start.getTime() + input.duration_minutes * 60_000);
   const sport = input.sport === "Running" ? "Running" : input.sport === "Biking" ? "Biking" : "Other";
   const distance = input.distance_meters ?? 0;
-  const elevationNote = input.elevation_meters === null ? "" : `Høydemeter: ${input.elevation_meters}`;
-  const name = input.sport === "Other" ? "Manuell treningsøkt" : `Manuell økt – ${input.sport}`;
   return `<?xml version="1.0" encoding="UTF-8"?>` +
     `<TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2 http://www.garmin.com/xmlschemas/TrainingCenterDatabasev2.xsd">` +
     `<Activities><Activity Sport="${sport}"><Id>${start.toISOString()}</Id><Lap StartTime="${start.toISOString()}">` +
@@ -57,7 +72,10 @@ function makeTcx(input: ActivityInput): string {
     `<Calories>0</Calories><Intensity>Active</Intensity><TriggerMethod>Manual</TriggerMethod>` +
     `<Track><Trackpoint><Time>${start.toISOString()}</Time><DistanceMeters>0</DistanceMeters></Trackpoint>` +
     `<Trackpoint><Time>${end.toISOString()}</Time><DistanceMeters>${distance}</DistanceMeters></Trackpoint></Track>` +
-    `</Lap><Notes>${xmlEscape(elevationNote || name)}</Notes></Activity></Activities></TrainingCenterDatabase>`;
+    `</Lap><Notes>${xmlEscape(activityNotes(input))}</Notes></Activity></Activities>` +
+    `<Author xsi:type="Application_t"><Name>Aktivitetsaksjonen</Name>` +
+    `<Build><Version><VersionMajor>1</VersionMajor><VersionMinor>0</VersionMinor></Version></Build>` +
+    `<LangID>no</LangID><PartNumber>000-00000-00</PartNumber></Author></TrainingCenterDatabase>`;
 }
 
 Deno.serve(async (request) => {
@@ -92,7 +110,7 @@ Deno.serve(async (request) => {
     const accessToken = await userAccessToken(user.id);
     const form = new FormData();
     form.set("file", new Blob([makeTcx(input)], { type: "application/vnd.garmin.tcx+xml" }), "aktivitetsaksjonen.tcx");
-    form.set("name", input.sport === "Other" ? "Manuell treningsøkt" : `Manuell økt – ${input.sport}`);
+    form.set("name", activityName(input));
     form.set("sport", input.sport === "Running" ? "Running" : input.sport === "Biking" ? "Biking" : "Other");
     const importUrl = new URL("/activity-import/tcx", Deno.env.get("OPENATHLETE_API_BASE_URL") || "https://api.openathlete.org");
     const response = await fetch(importUrl, {
