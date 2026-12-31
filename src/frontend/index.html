@@ -15,9 +15,9 @@
       <div class="header-inner">
         <div>
           <p class="eyebrow">Helsedirektoratet</p>
-          <h1>Aktivitetsaksjonen</h1>
+          <h1 id="campaign-name">Aktivitetsaksjonen</h1>
         </div>
-        <p class="campaign-label">Sammen i aktivitet</p>
+        <p id="campaign-dates" class="campaign-label">Sammen i aktivitet</p>
       </div>
     </header>
 
@@ -26,6 +26,12 @@
       <section id="configuration-warning" class="panel" hidden>
         <h2>Appen er ikke konfigurert</h2>
         <p>Legg inn Supabase-prosjektets URL og anon-nøkkel i <code>src/frontend/config.js</code> før appen publiseres.</p>
+      </section>
+
+      <section id="campaign-banner" class="campaign-banner" hidden>
+        <p id="campaign-phase" class="eyebrow"></p>
+        <h2 id="campaign-headline"></h2>
+        <p id="campaign-text" class="muted"></p>
       </section>
 
       <section id="auth-panel" class="panel narrow" hidden>
@@ -42,13 +48,13 @@
         <div class="section-heading">
           <div>
             <p class="eyebrow">Bli med</p>
-            <h2>Opprett deltakerprofil</h2>
+            <h2 id="registration-heading">Opprett deltakerprofil</h2>
           </div>
           <button id="sign-out-registration" class="button secondary" type="button">Logg ut</button>
         </div>
         <p class="muted">Innlogget som <strong id="registration-email"></strong></p>
         <form id="registration-form" class="stack">
-          <label for="full-name">Navn</label>
+          <label for="full-name">Navn (vises på resultatlistene)</label>
           <input id="full-name" name="fullName" autocomplete="name" maxlength="100" required>
 
           <fieldset>
@@ -63,21 +69,25 @@
               <label class="sr-only" for="new-team-name">Nytt lagnavn</label>
               <input id="new-team-name" name="newTeamName" maxlength="60" placeholder="Lagnavn" disabled>
             </div>
-            <label class="choice"><input type="radio" name="teamMode" value="individual"> Delta individuelt</label>
+            <label class="choice"><input type="radio" name="teamMode" value="individual"> Delta bare individuelt</label>
+            <p class="help-text">Alle deltar i den individuelle konkurransen. Deltakere på et lag teller i tillegg med i lagkonkurransen. Du kan bytte lag helt til aksjonen er over.</p>
           </fieldset>
 
           <fieldset>
             <legend>Hvordan registrerer du aktivitet?</legend>
-            <label class="choice"><input type="radio" name="activityMethod" value="watch" checked>             Treningsklokke (Garmin, Polar, COROS, Suunto eller Apple Watch via OpenAthlete-appen på iPhone)</label>
-                       <label class="choice"><input type="radio" name="activityMethod" value="strava"> Strava (for eksisterende Strava-brukere og Wahoo)</label>
+            <label class="choice"><input type="radio" name="activityMethod" value="watch" checked> Treningsklokke (Garmin, Polar, COROS, Suunto eller Apple Watch via OpenAthlete-appen på iPhone)</label>
+            <label class="choice"><input type="radio" name="activityMethod" value="strava"> Strava (for eksisterende Strava-brukere og Wahoo)</label>
             <label class="choice"><input type="radio" name="activityMethod" value="manual"> Manuell registrering her</label>
           </fieldset>
 
-          <label class="consent">
+          <label id="consent-label" class="consent">
             <input id="consent" type="checkbox" required>
-            <span>Jeg samtykker til at summerte aktivitetsdata vises på den interne resultatlisten. Dataene slettes etter aksjonen.</span>
+            <span>Jeg samtykker til at navnet mitt, laget mitt og summerte aktivitetsdata (poeng, tid, distanse, høydemeter og antall økter) vises på de interne resultatlistene. Dataene slettes etter aksjonen.</span>
           </label>
-          <button class="button primary" type="submit">Fullfør påmelding</button>
+          <div class="button-row">
+            <button id="registration-submit" class="button primary" type="submit">Fullfør påmelding</button>
+            <button id="registration-cancel" class="button secondary" type="button" hidden>Avbryt</button>
+          </div>
         </form>
       </section>
 
@@ -91,6 +101,7 @@
             </div>
             <button id="sign-out" class="button secondary" type="button">Logg ut</button>
           </div>
+          <button id="edit-registration" class="button secondary" type="button">Endre lag eller registreringsmåte</button>
           <div class="connection-card">
             <div>
               <strong>OpenAthlete</strong>
@@ -105,7 +116,7 @@
         <section id="manual-activity-panel" class="panel">
           <p class="eyebrow">Manuell registrering</p>
           <h2>Legg inn en økt</h2>
-          <p class="muted">Økten importeres til OpenAthlete. Den vises i resultatlisten når neste synkronisering er kjørt.</p>
+          <p id="manual-status" class="muted">Økten lastes opp til OpenAthlete som en TCX-fil merket med Aktivitetsaksjonen, og vises straks i listen over aktivitetene dine.</p>
           <form id="activity-form" class="stack">
             <div class="form-grid">
               <div>
@@ -122,6 +133,10 @@
                 <input id="activity-date" type="date" required>
               </div>
               <div>
+                <label for="activity-time">Starttid</label>
+                <input id="activity-time" type="time" value="12:00" required>
+              </div>
+              <div>
                 <label for="activity-duration">Varighet (minutter)</label>
                 <input id="activity-duration" type="number" min="1" max="1440" step="1" required>
               </div>
@@ -134,29 +149,95 @@
                 <input id="activity-elevation" type="number" min="0" max="100000" step="1">
               </div>
             </div>
-            <button class="button primary" type="submit">Importer økt</button>
+            <button id="activity-submit" class="button primary" type="submit">Registrer økt</button>
           </form>
+        </section>
+
+        <section class="panel">
+          <p class="eyebrow">Min innsats</p>
+          <h2>Mine aktiviteter som teller</h2>
+          <p id="my-activities-summary" class="muted"></p>
+          <ul id="my-activities" class="activity-list" aria-live="polite"></ul>
+          <p id="points-rules" class="help-text"></p>
         </section>
 
         <section class="panel">
           <div class="section-heading leaderboard-heading">
             <div>
               <p class="eyebrow">Aksjonen</p>
-              <h2>Resultatliste for lag</h2>
+              <h2 id="leaderboard-title">Individuell resultatliste</h2>
             </div>
             <label class="sort-control" for="leaderboard-sort">Sorter
               <select id="leaderboard-sort">
+                <option value="points">Poeng</option>
                 <option value="duration">Aktivitetstid</option>
                 <option value="distance">Distanse</option>
                 <option value="elevation">Høydemeter</option>
               </select>
             </label>
           </div>
+          <div class="segmented" role="group" aria-label="Velg resultatliste">
+            <button id="show-individual" class="segment active" type="button" aria-pressed="true">Individuelt</button>
+            <button id="show-teams" class="segment" type="button" aria-pressed="false">Lag</button>
+          </div>
           <p id="leaderboard-updated" class="muted small"></p>
           <div id="leaderboard" class="leaderboard" aria-live="polite"></div>
         </section>
+
+        <section id="admin-panel" class="panel admin" hidden>
+          <p class="eyebrow">Administrator</p>
+          <h2>Innstillinger for aksjonen</h2>
+          <form id="campaign-form" class="stack">
+            <div class="form-grid">
+              <div class="span-2">
+                <label for="admin-name">Navn på aksjonen</label>
+                <input id="admin-name" maxlength="80" required>
+              </div>
+              <div>
+                <label for="admin-start">Startdato (første dag som teller)</label>
+                <input id="admin-start" type="date" required>
+              </div>
+              <div>
+                <label for="admin-end">Sluttdato (siste dag som teller)</label>
+                <input id="admin-end" type="date" required>
+              </div>
+              <div>
+                <label for="admin-capacity">Maks deltakere per lag</label>
+                <input id="admin-capacity" type="number" min="1" max="50" step="1" required>
+              </div>
+              <div>
+                <label for="admin-late-days">Dager for etterregistrering</label>
+                <input id="admin-late-days" type="number" min="0" max="14" step="1" required>
+              </div>
+              <div>
+                <label for="admin-points-cap">Maks poeng per uke</label>
+                <input id="admin-points-cap" type="number" min="1" max="10080" step="1" required>
+              </div>
+              <div>
+                <label for="admin-contact">Kontaktadresse (vises i appen)</label>
+                <input id="admin-contact" type="email" placeholder="aktivitetsaksjonen@helsedir.no">
+              </div>
+            </div>
+            <p id="admin-length" class="help-text"></p>
+            <button class="button primary" type="submit">Lagre innstillinger</button>
+          </form>
+
+          <h3 class="admin-subheading">Deltakere og e-postvarsling</h3>
+          <p id="admin-summary" class="muted"></p>
+          <div class="button-row">
+            <button id="admin-copy-emails" class="button secondary" type="button">Kopier e-postadresser</button>
+            <button id="admin-download-csv" class="button secondary" type="button">Last ned deltakerliste (CSV)</button>
+          </div>
+          <label for="admin-email-template" class="admin-template-label">Forslag til e-post (lim adressene inn i Bcc-feltet)</label>
+          <select id="admin-email-kind" aria-label="Velg e-postmal">
+            <option value="before">Påminnelse før start</option>
+            <option value="start">Aksjonen starter</option>
+            <option value="end">Aksjonen er avsluttet</option>
+          </select>
+          <textarea id="admin-email-template" rows="9" readonly></textarea>
+        </section>
       </section>
     </main>
-    <footer><p>Aktivitetsaksjonen · Kontakt arrangørene ved spørsmål om data eller sletting.</p></footer>
+    <footer><p id="footer-text">Aktivitetsaksjonen · Kontakt arrangørene ved spørsmål om data eller sletting.</p></footer>
   </body>
 </html>

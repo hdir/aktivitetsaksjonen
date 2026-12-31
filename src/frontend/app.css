@@ -9,7 +9,7 @@
 
 * { box-sizing: border-box; }
 body { margin: 0; min-height: 100vh; }
-button, input, select { font: inherit; }
+button, input, select, textarea { font: inherit; }
 .site-header { background: #115e59; color: #fff; padding: 1.25rem 1rem; }
 .header-inner, .layout { width: min(100% - 2rem, 820px); margin: 0 auto; }
 .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
@@ -53,9 +53,39 @@ legend { padding: 0 .35rem; }
 .leaderboard { display: grid; gap: .6rem; margin-top: 1rem; }
 .team-row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .85rem 1rem; border: 1px solid #dce7e5; border-radius: .7rem; }
 .team-row.current { border-color: #5eead4; background: #effcf9; }
-.team-name { margin: 0; font-weight: 750; }
-.team-meta { margin: .25rem 0 0; color: #526462; font-size: .86rem; }
-.team-score { white-space: nowrap; color: #115e59; font-weight: 750; }
+button.team-row { width: 100%; font: inherit; color: inherit; text-align: left; background: #fff; cursor: pointer; }
+button.team-row.current { background: #effcf9; }
+button.team-row:hover { border-color: #0f766e; }
+button.team-row::after { content: "▾"; color: #0f766e; }
+button.team-row[aria-expanded="true"]::after { content: "▴"; }
+.team-details { display: block; }
+.team-name { display: block; margin: 0; font-weight: 750; }
+.team-meta { display: block; margin: .25rem 0 0; color: #526462; font-size: .86rem; }
+.team-score { margin-left: auto; white-space: nowrap; color: #115e59; font-weight: 750; }
+.team-entry { display: grid; gap: .4rem; }
+.team-members { margin: 0 0 .4rem 1rem; padding: .6rem .8rem; border-left: 3px solid #5eead4; background: #f7fbfa; border-radius: 0 .6rem .6rem 0; overflow-x: auto; }
+.members-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.members-table th, .members-table td { padding: .4rem .5rem; text-align: left; border-bottom: 1px solid #e3ecea; }
+.members-table th { color: #526462; font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; }
+.members-table td:not(:first-child), .members-table th:not(:first-child) { text-align: right; white-space: nowrap; }
+.members-table tr.current td { font-weight: 700; }
+.segmented { display: inline-flex; margin-top: .25rem; padding: .2rem; border: 1px solid #b5d8d1; border-radius: .7rem; background: #e6f4f1; }
+.segment { min-height: 2.3rem; padding: .35rem 1rem; border: 0; border-radius: .5rem; background: transparent; color: #115e59; font-weight: 700; cursor: pointer; }
+.segment.active { background: #0f766e; color: #fff; }
+.campaign-banner { margin-bottom: 1rem; padding: 1rem 1.25rem; border-radius: 1rem; border: 1px solid #a7d8ca; background: #edfaf5; }
+.campaign-banner[data-phase="registration"] { border-color: #fcd34d; background: #fffbeb; }
+.campaign-banner[data-phase="ended"] { border-color: #cbd5e1; background: #f8fafc; }
+.campaign-banner h2 { margin-bottom: .3rem; }
+.campaign-banner p:last-child { margin-bottom: 0; }
+.activity-list { display: grid; gap: .5rem; margin: .8rem 0; padding: 0; list-style: none; }
+.activity-item { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .65rem .85rem; border: 1px solid #dce7e5; border-radius: .6rem; }
+.activity-title { margin: 0; font-weight: 650; }
+.button-row { display: flex; flex-wrap: wrap; gap: .6rem; }
+.span-2 { grid-column: 1 / -1; }
+.admin { border-color: #c7d2fe; }
+.admin-subheading { margin: 1.5rem 0 .3rem; }
+.admin-template-label { display: block; margin: 1rem 0 .4rem; }
+textarea { width: 100%; margin-top: .5rem; padding: .6rem .7rem; border: 1px solid #b8c9c6; border-radius: .55rem; font: inherit; font-size: .88rem; resize: vertical; }
 .notice { position: sticky; top: .5rem; z-index: 1; margin-bottom: 1rem; padding: .85rem 1rem; border: 1px solid #a7d8ca; border-radius: .65rem; background: #edfaf5; color: #155e4b; }
 .notice.error { border-color: #f0b5ac; background: #fff2ef; color: #8a261b; }
 footer { padding: 0 1rem 2rem; color: #526462; text-align: center; font-size: .82rem; }

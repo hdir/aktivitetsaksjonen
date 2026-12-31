@@ -1,10 +1,11 @@
 import { authenticatedUser, errorResponse, handleOptions, isRecord, jsonResponse, readResponseError, serviceClient } from "../_shared/http.ts";
-import { userAccessToken } from "../_shared/openathlete.ts";
+import { MANUAL_ACTIVITY_PREFIX, osloDate, userAccessToken } from "../_shared/openathlete.ts";
 
 type ActivityInput = {
   idempotency_key: string;
   sport: string;
   date: string;
+  started_at: string;
   duration_minutes: number;
   distance_meters: number | null;
   elevation_meters: number | null;
@@ -14,7 +15,6 @@ function validateInput(value: unknown): ActivityInput {
   if (!isRecord(value)) throw new Error("Ugyldige aktivitetsdata.");
   const key = value.idempotency_key;
   const sport = value.sport;
-  const date = value.date;
   const duration = Number(value.duration_minutes);
   const distance = value.distance_meters === null ? null : Number(value.distance_meters);
   const elevation = value.elevation_meters === null ? null : Number(value.elevation_meters);
@@ -22,17 +22,25 @@ function validateInput(value: unknown): ActivityInput {
     throw new Error("Ugyldig idempotency-nøkkel.");
   }
   if (!["Running", "Walking", "Biking", "Other"].includes(String(sport))) throw new Error("Ugyldig aktivitetstype.");
-  if (typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(`${date}T00:00:00Z`))) {
+  // started_at is the start time chosen by the participant. Older clients only send a date, which then starts at 12:00 UTC.
+  let startedAt: Date;
+  if (typeof value.started_at === "string") {
+    startedAt = new Date(value.started_at);
+  } else if (typeof value.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value.date)) {
+    startedAt = new Date(`${value.date}T12:00:00.000Z`);
+  } else {
     throw new Error("Ugyldig aktivitetsdato.");
   }
+  if (Number.isNaN(startedAt.getTime())) throw new Error("Ugyldig starttidspunkt.");
   if (!Number.isInteger(duration) || duration < 1 || duration > 1440) throw new Error("Varigheten må være mellom 1 og 1440 minutter.");
   if (distance !== null && (!Number.isFinite(distance) || distance < 0 || distance > 1_000_000)) throw new Error("Ugyldig distanse.");
   if (elevation !== null && (!Number.isFinite(elevation) || elevation < 0 || elevation > 100_000)) throw new Error("Ugyldige høydemeter.");
-  if (Date.parse(`${date}T00:00:00Z`) > Date.now()) throw new Error("Datoen kan ikke være i fremtiden.");
+  if (startedAt.getTime() > Date.now() + 5 * 60_000) throw new Error("Starttidspunktet kan ikke være i fremtiden.");
   return {
     idempotency_key: key,
     sport: String(sport),
-    date,
+    date: osloDate(startedAt),
+    started_at: startedAt.toISOString(),
     duration_minutes: duration,
     distance_meters: distance,
     elevation_meters: elevation,
@@ -52,7 +60,7 @@ const sportLabels: Record<string, string> = {
 
 // Name and notes are shown in OpenAthlete and mark the activity as registered manually in our app.
 function activityName(input: ActivityInput): string {
-  return `Aktivitetsaksjonen: manuell økt (${sportLabels[input.sport]})`;
+  return `${MANUAL_ACTIVITY_PREFIX} (${sportLabels[input.sport]})`;
 }
 
 function activityNotes(input: ActivityInput): string {
@@ -61,7 +69,7 @@ function activityNotes(input: ActivityInput): string {
 }
 
 function makeTcx(input: ActivityInput): string {
-  const start = new Date(`${input.date}T12:00:00.000Z`);
+  const start = new Date(input.started_at);
   const end = new Date(start.getTime() + input.duration_minutes * 60_000);
   const sport = input.sport === "Running" ? "Running" : input.sport === "Biking" ? "Biking" : "Other";
   const distance = input.distance_meters ?? 0;
@@ -98,13 +106,21 @@ Deno.serve(async (request) => {
 
     const { data: campaign, error: campaignError } = await supabase
       .from("campaign_settings")
-      .select("start_date, end_date")
+      .select("start_date, end_date, late_registration_days")
       .eq("id", true)
       .single();
     if (campaignError) throw new Error(`Kampanjeperioden kunne ikke leses: ${campaignError.message}`);
-    const campaignEnd = campaign.end_date || new Date().toISOString().slice(0, 10);
-    if (input.date < campaign.start_date || input.date > campaignEnd) {
-      throw new Error("Aktivitetsdatoen må være innenfor kampanjeperioden.");
+    const today = osloDate(new Date());
+    if (today < campaign.start_date) {
+      throw new Error(`Aksjonen starter ${campaign.start_date}. Du kan registrere økter fra og med startdatoen.`);
+    }
+    const lastRegistrationDay = new Date(`${campaign.end_date}T00:00:00Z`);
+    lastRegistrationDay.setUTCDate(lastRegistrationDay.getUTCDate() + campaign.late_registration_days);
+    if (today > lastRegistrationDay.toISOString().slice(0, 10)) {
+      throw new Error("Fristen for å registrere økter i denne aksjonen har gått ut.");
+    }
+    if (input.date < campaign.start_date || input.date > campaign.end_date) {
+      throw new Error("Aktivitetsdatoen må være innenfor aksjonsperioden.");
     }
 
     const accessToken = await userAccessToken(user.id);
@@ -118,6 +134,9 @@ Deno.serve(async (request) => {
       headers: { Authorization: `Bearer ${accessToken}` },
       body: form,
     });
+    if (response.status === 409) {
+      throw new Error("Du har allerede en økt med samme starttid i OpenAthlete. Velg et annet klokkeslett.");
+    }
     if (!response.ok) throw new Error(`OpenAthlete-import feilet (${await readResponseError(response)}).`);
 
     const { error: saveError } = await supabase.from("manual_activity_metrics").insert({
@@ -127,6 +146,19 @@ Deno.serve(async (request) => {
       elevation_meters: input.elevation_meters ?? 0,
     });
     if (saveError) throw new Error(`Økten ble importert, men høydemeter kunne ikke lagres: ${saveError.message}`);
+    const { error: listError } = await supabase.from("participant_activities").upsert({
+      user_id: user.id,
+      source: "manual",
+      external_id: `manual:${input.idempotency_key}`,
+      activity_date: input.date,
+      started_at: input.started_at,
+      name: activityName(input),
+      sport: input.sport,
+      duration_seconds: input.duration_minutes * 60,
+      distance_meters: input.distance_meters,
+      elevation_meters: input.elevation_meters ?? 0,
+    }, { onConflict: "user_id,external_id" });
+    if (listError) throw new Error(`Økten ble importert, men kunne ikke vises i aktivitetslisten: ${listError.message}`);
     return jsonResponse(request, { imported: true });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Kunne ikke importere aktiviteten.";

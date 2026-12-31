@@ -34,7 +34,22 @@ En aktivitet teller når den er:
 * gjennomført innenfor aksjonsperioden,
 * registrert bare én gang; samme økt fra flere kilder telles én gang.
 
-Synkroniserte og manuelle aktiviteter hentes per deltaker med `GET /event?coach=true&athleteId=…&startDate=…&endDate=…&calendarSummary=true`, siden også manuelle økter ligger i OpenAthlete som TCX-importer. Manuelle økter vises med kilden «Manuell (webapp)» ut fra merkingen over. Listen er bare synlig for deltakeren selv; den felles resultatlisten viser bare summer.
+Synkroniserte aktiviteter hentes hver time per deltaker med `GET /event?coach=true&athleteId=…&startDate=…&endDate=…&calendarSummary=true` og lagres i appens database. Manuelle økter lagres i databasen med en gang de lastes opp, og vises med kilden «registrert her». Synken hopper over OpenAthlete-økter med navneprefikset fra merkingen over, så de ikke telles to ganger. Listen er bare synlig for deltakeren selv; de felles resultatlistene viser bare summer.
+
+## Påmelding og lag
+
+Påmeldingen åpner så snart administratoren har satt datoene, slik at deltakerne kan melde seg på, opprette eller bli med på lag og koble OpenAthlete i god tid før start. Sen påmelding er tillatt helt til sluttdato, og deltakerne kan bytte lag i hele perioden. Lagstørrelsen er justerbar (standard 6).
+
+## Poeng og resultatlister
+
+* 1 poeng per aktive minutt, maks 300 poeng per aksjonsuke (sju dager regnet fra startdatoen). Taket er justerbart.
+* Total varighet telles i tillegg og avgjør plasseringen ved likt antall poeng.
+* Det er to resultatlister. Den individuelle listen vises som standard, og deltakerne kan bytte til lagkonkurransen. Begge kan sorteres på poeng, aktivitetstid, distanse og høydemeter.
+* Lagene rangeres på snittpoeng per deltaker, slik at små og store lag kan konkurrere. Trykker man på et lag, vises lagets deltakere med antall aktiviteter, poeng og tid.
+
+## Administrasjon og varsling
+
+Administratorer (lagt inn med e-postadresse i databasen) får et eget panel i appen for å sette navn, start- og sluttdato, lagstørrelse, poengtak, frist for etterregistrering og kontaktadresse. Panelet viser oppsummering av påmeldte og har e-postmaler for «før start», «start» og «slutt». Administratoren kopierer adresselisten eller laster ned en CSV og sender fra en funksjonspostkasse i Outlook med adressene i Bcc. Se [AKSJONSPERIODE.md](docs/AKSJONSPERIODE.md) og [DEPLOY.md](docs/DEPLOY.md).
 
 ## Råd til deltakerne
 

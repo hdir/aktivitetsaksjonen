@@ -144,3 +144,72 @@ export function parseDashboard(value: unknown): Array<Record<string, unknown>> {
 export function parseOAuthTokenResponse(value: unknown): ReturnType<typeof parseTokenResponse> {
   return parseTokenResponse(value);
 }
+
+// Manual sessions get this name prefix in OpenAthlete. The sync skips them because upload-tcx stores them directly.
+export const MANUAL_ACTIVITY_PREFIX = "Aktivitetsaksjonen: manuell økt";
+
+export function osloDate(value: Date): string {
+  return new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Oslo" }).format(value);
+}
+
+export async function coachEvents(athleteId: string, start: string, end: string, accessToken: string): Promise<Response> {
+  const url = new URL(`${openAthleteBaseUrl()}/event`);
+  url.searchParams.set("coach", "true");
+  url.searchParams.set("athleteId", athleteId);
+  url.searchParams.set("startDate", `${start}T00:00:00.000Z`);
+  url.searchParams.set("endDate", end);
+  url.searchParams.set("calendarSummary", "true");
+  return await fetch(url, { headers: { Authorization: `Bearer ${accessToken}` } });
+}
+
+export type ParsedActivity = {
+  externalId: string;
+  startedAt: string;
+  name: string | null;
+  sport: string | null;
+  durationSeconds: number | null;
+  distanceMeters: number | null;
+  elevationMeters: number | null;
+};
+
+function firstNumber(source: Record<string, unknown>, keys: string[]): number | null {
+  for (const key of keys) {
+    const value = Number(source[key]);
+    if (source[key] !== null && source[key] !== undefined && Number.isFinite(value) && value >= 0) return value;
+  }
+  return null;
+}
+
+function firstString(source: Record<string, unknown>, keys: string[]): string | null {
+  for (const key of keys) {
+    if (typeof source[key] === "string" && source[key]) return source[key] as string;
+  }
+  return null;
+}
+
+// The OpenAthlete API documents GET /event only as "Event object", so the field names below are
+// tolerant guesses. Verify them against a real response before the campaign starts (see docs/DEPLOY.md).
+export function parseEvents(value: unknown): ParsedActivity[] {
+  if (!Array.isArray(value)) throw new Error("OpenAthlete /event returnerte ikke en liste.");
+  const activities: ParsedActivity[] = [];
+  for (const event of value) {
+    if (!isRecord(event)) continue;
+    const type = String(event.type ?? event.eventType ?? "").toLowerCase();
+    const activity = isRecord(event.activity) ? event.activity : null;
+    if (type !== "activity" && !activity) continue;
+    const source = activity ? { ...event, ...activity } : event;
+    const id = event.id ?? event.eventId;
+    const startedAt = firstString(source, ["startDate", "start", "startTime", "date"]);
+    if ((typeof id !== "string" && typeof id !== "number") || !startedAt || Number.isNaN(Date.parse(startedAt))) continue;
+    activities.push({
+      externalId: String(id),
+      startedAt: new Date(startedAt).toISOString(),
+      name: firstString(event, ["name", "title"]),
+      sport: firstString(source, ["sport", "sportType", "activityType"]),
+      durationSeconds: firstNumber(source, ["movingTime", "duration", "elapsedTime", "totalTime"]),
+      distanceMeters: firstNumber(source, ["distance", "totalDistance"]),
+      elevationMeters: firstNumber(source, ["elevationGain", "totalElevationGain", "ascent", "totalAscent"]),
+    });
+  }
+  return activities;
+}

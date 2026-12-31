@@ -1,0 +1,65 @@
+name: Deploy Aktivitetsaksjonen backend to Supabase
+
+# Kjøres manuelt fra Actions-fanen. Se docs/DEPLOY.md for rekkefølge.
+on:
+  workflow_dispatch:
+    inputs:
+      run_migrations:
+        description: "Kjør databasemigreringer (supabase db push)"
+        type: boolean
+        default: true
+      deploy_functions:
+        description: "Deploy Edge Functions"
+        type: boolean
+        default: true
+      dry_run:
+        description: "Bare vis hvilke migreringer som ville blitt kjørt"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: supabase-backend
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      SUPABASE_PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Check configuration
+        run: |
+          missing=0
+          for name in SUPABASE_ACCESS_TOKEN SUPABASE_DB_PASSWORD SUPABASE_PROJECT_REF; do
+            if [ -z "${!name}" ]; then echo "::error::$name mangler i environment 'production'"; missing=1; fi
+          done
+          exit $missing
+
+      - name: Link project
+        run: supabase --workdir src link --project-ref "$SUPABASE_PROJECT_REF" --password "$SUPABASE_DB_PASSWORD"
+
+      - name: List pending migrations
+        if: inputs.run_migrations
+        run: supabase --workdir src db push --dry-run --password "$SUPABASE_DB_PASSWORD"
+
+      - name: Apply migrations
+        if: inputs.run_migrations && !inputs.dry_run
+        run: supabase --workdir src db push --password "$SUPABASE_DB_PASSWORD"
+
+      - name: Deploy Edge Functions
+        if: inputs.deploy_functions && !inputs.dry_run
+        run: supabase --workdir src functions deploy --project-ref "$SUPABASE_PROJECT_REF"

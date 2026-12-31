@@ -304,6 +304,16 @@
     .team-row.user-team { border-color: #5eead4; background: #f0fdfa; }
     .team-meta { font-size: 12px; color: #64748b; }
     .team-score { font-size: 14px; font-weight: 700; color: #115e59; }
+    button.team-row { width: 100%; font: inherit; text-align: left; cursor: pointer; background: #ffffff; }
+    button.team-row.gold { background: #fffbeb; }
+    button.team-row.user-team { background: #f0fdfa; }
+    .segment { display: flex; gap: 4px; background: #f1f5f9; border-radius: 10px; padding: 4px; margin-bottom: 12px; }
+    .segment button { flex: 1; border: none; background: transparent; border-radius: 8px; padding: 7px; font-size: 13px; font-weight: 600; color: #475569; cursor: pointer; }
+    .segment button.active { background: #ffffff; color: #0f766e; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12); }
+    .member-table { width: 100%; border-collapse: collapse; font-size: 12px; margin: -4px 0 10px; }
+    .member-table th, .member-table td { padding: 6px 10px; border-bottom: 1px solid #e2e8f0; text-align: right; }
+    .member-table th:first-child, .member-table td:first-child { text-align: left; }
+    .member-table th { color: #64748b; font-weight: 600; }
     .advice-box {
       background: #f8fafc;
       border: 1px solid #e2e8f0;
@@ -465,7 +475,7 @@
 
       <label class="consent-box">
         <input id="checkbox-consent" type="checkbox" checked style="margin-top: 2px;">
-        <span>Jeg godtar at mine summerte treningsdata (tid, distanse, høydemeter og antall økter) vises på den interne resultatlisten. Dataene slettes etter aksjonen.</span>
+        <span>Jeg godtar at navnet mitt, laget mitt og summerte treningsdata (poeng, tid, distanse, høydemeter og antall økter) vises på de interne resultatlistene. Dataene slettes etter aksjonen.</span>
       </label>
 
       <button class="btn-primary" onclick="goToStep2()">Fullfør påmelding og gå videre →</button>
@@ -666,43 +676,28 @@
         ✅ Økten ble konvertert til <strong>.TCX</strong> og lastet opp til OpenAthlete!
       </div>
 
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-        <h2 style="margin: 0;">Resultatliste – Lag</h2>
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+        <h2 id="board-title" style="margin: 0;">Resultatliste – Individuelt</h2>
         <select style="width: auto; font-size: 12px; padding: 6px 8px;">
+          <option>Sorter: Poeng</option>
           <option>Sorter: Total tid</option>
           <option>Sorter: Distanse (km)</option>
           <option>Sorter: Høydemeter</option>
         </select>
       </div>
 
-      <div class="team-row gold">
-        <div>
-          <div style="font-size: 14px; font-weight: 700;">🥇 Folkehelsehelter</div>
-          <div class="team-meta">5 deltakere • 412 km • 3 450 hm</div>
-        </div>
-        <div class="team-score">48t 20m</div>
+      <div class="segment" role="group" aria-label="Velg resultatliste">
+        <button id="seg-individual" class="active" aria-pressed="true" onclick="setBoard('individual')">Individuelt</button>
+        <button id="seg-teams" aria-pressed="false" onclick="setBoard('teams')">Lag</button>
       </div>
 
-      <div class="team-row user-team">
-        <div>
-          <div style="font-size: 14px; font-weight: 700;">🥈 <span class="user-team-display">Raske Føtter</span> <span style="font-size: 11px; color: #0f766e;">(Ditt lag)</span></div>
-          <div class="team-meta">5 deltakere • 389 km • 2 910 hm</div>
-        </div>
-        <div class="team-score">44t 15m</div>
-      </div>
-
-      <div class="team-row">
-        <div>
-          <div style="font-size: 14px; font-weight: 700;">🥉 Trappegåerne</div>
-          <div class="team-meta">6 deltakere • 310 km • 4 120 hm</div>
-        </div>
-        <div class="team-score" style="color: #334155;">39t 50m</div>
-      </div>
+      <div id="board"></div>
+      <p class="rules-note">1 poeng per aktive minutt, maks 300 poeng per aksjonsuke. Total tid avgjør ved likt antall poeng. Lagene rangeres på snittpoeng per deltaker – trykk på et lag for å se deltakerne.</p>
 
       <h2 style="margin: 20px 0 4px;">Mine aktiviteter som teller</h2>
       <div id="activity-summary" class="activity-summary"></div>
       <div id="activity-list" class="activity-list"></div>
-      <p class="rules-note">Bare fullførte aktiviteter i aksjonsperioden teller. Planlagte økter teller ikke, og samme økt fra flere kilder telles én gang. Listen er bare synlig for deg; resultatlisten viser kun summer.</p>
+      <p class="rules-note">Bare fullførte aktiviteter i aksjonsperioden teller. Planlagte økter teller ikke, og samme økt fra flere kilder telles én gang. Listen er bare synlig for deg; resultatlistene viser kun summer.</p>
 
       <div style="text-align: center; margin-top: 16px;">
         <button class="link-btn" style="color: #64748b; font-size: 12px;" onclick="goToStep1()">↻ Start onboarding på nytt (demo)</button>
@@ -870,9 +865,97 @@
         formatMinutes(totals.minutes) + ' • ' + totals.km.toFixed(1).replace('.', ',') + ' km • ' + totals.hm + ' hm';
     }
 
+    var boardMode = 'individual';
+    var openTeam = null;
+    var demoTeams = [
+      { name: 'Folkehelsehelter', members: [['Ingrid', 6, 312], ['Jonas', 5, 290], ['Mona', 4, 268], ['Erik', 4, 241], ['Siri', 3, 205]] },
+      { name: 'Raske Føtter', mine: true, members: [['Deg', 4, 250], ['Kari', 6, 300], ['Ola', 3, 198], ['Nina', 4, 236], ['Per', 2, 120]] },
+      { name: 'Trappegåerne', members: [['Anne', 5, 280], ['Lars', 4, 214], ['Tone', 3, 176], ['Geir', 3, 150], ['Hilde', 2, 131], ['Rune', 1, 45]] }
+    ];
+
+    function teamName(team) {
+      if (!team.mine) return team.name;
+      var display = document.querySelector('#page-3-leaderboard .user-team-display');
+      return display ? display.textContent : team.name;
+    }
+
+    function setBoard(mode) {
+      boardMode = mode;
+      openTeam = null;
+      document.getElementById('seg-individual').classList.toggle('active', mode === 'individual');
+      document.getElementById('seg-teams').classList.toggle('active', mode === 'teams');
+      document.getElementById('seg-individual').setAttribute('aria-pressed', String(mode === 'individual'));
+      document.getElementById('seg-teams').setAttribute('aria-pressed', String(mode === 'teams'));
+      document.getElementById('board-title').textContent = mode === 'individual' ? 'Resultatliste – Individuelt' : 'Resultatliste – Lag';
+      renderBoard();
+    }
+
+    function boardRow(tag, rank, title, meta, score, highlight) {
+      var row = document.createElement(tag);
+      row.className = 'team-row' + (rank === 1 ? ' gold' : '') + (highlight ? ' user-team' : '');
+      var info = document.createElement('div');
+      var name = document.createElement('div');
+      name.style.cssText = 'font-size: 14px; font-weight: 700;';
+      name.textContent = (['🥇', '🥈', '🥉'][rank - 1] || rank + '.') + ' ' + title;
+      var details = document.createElement('div');
+      details.className = 'team-meta';
+      details.textContent = meta;
+      info.appendChild(name);
+      info.appendChild(details);
+      var points = document.createElement('div');
+      points.className = 'team-score';
+      points.textContent = score;
+      row.appendChild(info);
+      row.appendChild(points);
+      return row;
+    }
+
+    function renderBoard() {
+      var board = document.getElementById('board');
+      board.textContent = '';
+      if (boardMode === 'individual') {
+        var people = [];
+        demoTeams.forEach(function(team) {
+          team.members.forEach(function(m) { people.push({ name: m[0], team: teamName(team), sessions: m[1], points: m[2], me: m[0] === 'Deg' }); });
+        });
+        people.sort(function(a, b) { return b.points - a.points; });
+        people.slice(0, 8).forEach(function(p, i) {
+          board.appendChild(boardRow('div', i + 1, p.name, p.team + ' • ' + p.sessions + ' økter', p.points + ' p', p.me));
+        });
+        return;
+      }
+      var teams = demoTeams.map(function(team) {
+        var total = team.members.reduce(function(sum, m) { return sum + m[2]; }, 0);
+        return { team: team, total: total, average: total / team.members.length };
+      });
+      teams.sort(function(a, b) { return b.average - a.average; });
+      teams.forEach(function(entry, i) {
+        var row = boardRow('button', i + 1, teamName(entry.team) + (entry.team.mine ? ' (ditt lag)' : ''),
+          entry.team.members.length + ' deltakere • ' + entry.total + ' poeng totalt', entry.average.toFixed(1).replace('.', ',') + ' p snitt', entry.team.mine);
+        row.setAttribute('aria-expanded', String(openTeam === entry.team.name));
+        row.onclick = function() { openTeam = openTeam === entry.team.name ? null : entry.team.name; renderBoard(); };
+        board.appendChild(row);
+        if (openTeam !== entry.team.name) return;
+        var table = document.createElement('table');
+        table.className = 'member-table';
+        var head = table.insertRow();
+        ['Deltaker', 'Aktiviteter', 'Poeng'].forEach(function(text) {
+          var th = document.createElement('th');
+          th.textContent = text;
+          head.appendChild(th);
+        });
+        entry.team.members.slice().sort(function(a, b) { return b[2] - a[2]; }).forEach(function(m) {
+          var tr = table.insertRow();
+          [m[0], m[1], m[2]].forEach(function(value) { tr.insertCell().textContent = value; });
+        });
+        board.appendChild(table);
+      });
+    }
+
     function goToLeaderboard() {
       setStep(3);
       renderActivities();
+      setBoard('individual');
       document.getElementById('page-3-leaderboard').classList.remove('hidden');
     }
 
