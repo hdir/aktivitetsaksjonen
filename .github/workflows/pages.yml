@@ -7,6 +7,7 @@ on:
     paths:
       - "src/frontend/**"
       - "docs/**"
+      - "losning.md"
       - "scripts/sync-demo-sports.mjs"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
@@ -26,14 +27,23 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-      - name: Prepare Pages artifact
+      - name: Sync the demo's activity list
+        run: node scripts/sync-demo-sports.mjs
+      - name: Stage documentation
         run: |
-          node scripts/sync-demo-sports.mjs
-          mkdir -p public/docs
-          cp src/frontend/* public/
-          cp docs/*.md docs/*.svg docs/*.drawio public/docs/
-          cp docs/demo.html public/docs/
-          touch public/.nojekyll
+          mkdir -p site-src/docs
+          cp losning.md site-src/
+          cp docs/*.md docs/*.svg docs/*.drawio docs/demo.html site-src/docs/
+      # Renders the Markdown documentation to HTML, as the branch-based Pages build used to.
+      - name: Build documentation with Jekyll
+        uses: actions/jekyll-build-pages@v1
+        with:
+          source: ./site-src
+          destination: ./public
+      - name: Add the app
+        run: |
+          sudo cp src/frontend/* public/
+          sudo touch public/.nojekyll
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:

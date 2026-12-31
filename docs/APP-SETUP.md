@@ -12,7 +12,14 @@ Appens kildekode ligger under `src/`:
 `docs/` inneholder dokumentasjon, arkitekturdiagrammer og onboarding-demoen. To GitHub Actions-workflows publiserer løsningen:
 
 * `.github/workflows/deploy-backend.yml` (manuell) kjører databasemigreringer og deployer Edge Functions til Supabase.
-* `.github/workflows/pages.yml` (automatisk ved push til `main`) publiserer frontend som nettstedets startside og dokumentasjon/demo under `/docs/`.
+* `.github/workflows/pages.yml` (automatisk ved push til `main`) publiserer appen som nettstedets startside. Dokumentasjonen gjøres om fra Markdown til nettsider med Jekyll og legges under `/docs/`, sammen med demoen. Backenden kan ikke ligge på GitHub Pages, som bare serverer statiske filer. Den kjører i Supabase og deployes med `deploy-backend.yml`.
+
+| Hva | Adresse |
+|---|---|
+| Appen | `https://hdir.github.io/aktivitetsaksjonen/` |
+| Dokumentasjon (forside) | `https://hdir.github.io/aktivitetsaksjonen/docs/` |
+| Demo | `https://hdir.github.io/aktivitetsaksjonen/docs/demo.html` |
+| Løsningsbeskrivelse | `https://hdir.github.io/aktivitetsaksjonen/losning.html` |
 
 ### Demoen og appen
 

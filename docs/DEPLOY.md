@@ -46,7 +46,7 @@ Gjør stegene i denne rekkefølgen.
 
    Flere administratorer legges til på samme måte, og fjernes med `delete from public.campaign_admins where email = '...'`.
 8. **Frontend-konfigurasjon.** Legg Supabase-URL og anon/public key, og eventuelt klubbens invitasjonslenke, inn i `src/frontend/config.js`. Dette er offentlige verdier. Service-role-nøkkel, OpenAthlete-token og client secret skal aldri inn i frontend.
-9. **Pages.** Sett *Settings → Pages → Source* til **GitHub Actions**. Merge til `main`; `pages.yml` publiserer appen.
+9. **Pages.** Sett *Settings → Pages → Source* til **GitHub Actions** (ikke *Deploy from a branch*). Ellers publiserer GitHub i tillegg sin egen bygging av repoet ved hver push, og den som blir ferdig sist, vinner. Merge til `main`; `pages.yml` publiserer appen, dokumentasjonen og demoen.
 10. **Aksjonsinnstillinger.** Logg inn i appen som administrator og sett navn, datoer, lagstørrelse, poengtak og kontaktadresse i administratorpanelet. Se [AKSJONSPERIODE.md](AKSJONSPERIODE.md).
 11. **Verifisering.** Se avsnittet under.
 

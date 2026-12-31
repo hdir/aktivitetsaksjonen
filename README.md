@@ -55,3 +55,9 @@ PROBLEM: Ingen gruppeadministrasjon som fungerer for medlemmer i en klubb
 ### Appens kildekode
 
 Se [oppsett og kildekode](docs/APP-SETUP.md), [deployveiledning](docs/DEPLOY.md) og [aksjonsperioden](docs/AKSJONSPERIODE.md). Frontend-koden ligger i `src/frontend/`, og Supabase-migreringer og Edge Functions ligger i `src/supabase/`. Den klikkbare onboarding-demoen ligger i [docs/demo.html](docs/demo.html).
+
+Publisert på GitHub Pages:
+
+* App: <https://hdir.github.io/aktivitetsaksjonen/>
+* Dokumentasjon: <https://hdir.github.io/aktivitetsaksjonen/docs/>
+* Demo: <https://hdir.github.io/aktivitetsaksjonen/docs/demo.html>
