@@ -615,19 +615,19 @@
 
       <div class="step-card" style="background: #ffffff;">
         <h3 style="margin-bottom: 10px;">2. Registrer en økt nå (konverteres til .TCX)</h3>
+        <div>
+          <label class="field-label" for="manual-sport">Aktivitetstype</label>
+          <select id="manual-sport"></select>
+        </div>
+
         <div class="grid-2">
           <div>
-            <label class="field-label">Aktivitetstype</label>
-            <select id="manual-sport">
-              <option value="Walking">Gange / Tur</option>
-              <option value="Running">Løping</option>
-              <option value="Biking">Sykling</option>
-              <option value="Other">Styrke / Annet</option>
-            </select>
+            <label class="field-label" for="manual-date">Dato</label>
+            <input id="manual-date" type="date">
           </div>
           <div>
-            <label class="field-label">Dato</label>
-            <input id="manual-date" type="date" value="2026-05-01">
+            <label class="field-label" for="manual-time">Starttid</label>
+            <input id="manual-time" type="time">
           </div>
         </div>
 
@@ -768,6 +768,50 @@
 
       setStep(2);
       document.getElementById('page-2-' + selectedMethod).classList.remove('hidden');
+      if (selectedMethod === 'manual') prepareManualForm();
+    }
+
+    function pad2(value) { return String(value).padStart(2, '0'); }
+
+    // Suggests today's date and the current time, and puts the participant's most used activity types first.
+    function prepareManualForm() {
+      var now = new Date();
+      document.getElementById('manual-date').value = now.getFullYear() + '-' + pad2(now.getMonth() + 1) + '-' + pad2(now.getDate());
+      document.getElementById('manual-time').value = pad2(now.getHours()) + ':' + pad2(now.getMinutes());
+      renderSportOptions();
+    }
+
+    function currentActivities() {
+      var source = sourceLabels[selectedMethod];
+      var activities = manualActivities.slice();
+      if (source) {
+        syncedActivities.forEach(function(a) { activities.push(Object.assign({ source: source }, a)); });
+      }
+      return activities;
+    }
+
+    function renderSportOptions() {
+      var sports = window.ACTIVITY_SPORTS;
+      var select = document.getElementById('manual-sport');
+      if (!sports) return;
+      var counts = {};
+      currentActivities().forEach(function(a) { counts[a.sport] = (counts[a.sport] || 0) + 1; });
+      var top = Object.keys(counts).sort(function(a, b) { return counts[b] - counts[a]; }).slice(0, 6);
+      var topLabel = top.length ? 'Dine mest brukte' : 'Vanlige aktiviteter';
+      if (!top.length) top = sports.defaults;
+      var groups = [[topLabel, top.map(function(code) { return [code, sports.label(code)]; })]];
+      sports.groups.forEach(function(group) {
+        groups.push([group[0], group[1].filter(function(entry) { return top.indexOf(entry[0]) === -1; })]);
+      });
+      select.textContent = '';
+      groups.forEach(function(group) {
+        if (!group[1].length) return;
+        var optgroup = document.createElement('optgroup');
+        optgroup.label = group[0];
+        group[1].forEach(function(entry) { optgroup.appendChild(new Option(entry[1], entry[0])); });
+        select.appendChild(optgroup);
+      });
+      select.value = top[0];
     }
 
     function simulateOAuth() {
@@ -792,7 +836,8 @@
       var elevation = parseInt(document.getElementById('manual-elevation').value, 10);
       manualActivities.push({
         date: document.getElementById('manual-date').value,
-        sport: sportSelect.options[sportSelect.selectedIndex].text,
+        time: document.getElementById('manual-time').value,
+        sport: sportSelect.value,
         minutes: durationMinutes,
         km: isNaN(distance) ? 0 : distance,
         hm: isNaN(elevation) ? 0 : elevation,
@@ -804,9 +849,9 @@
 
     var manualActivities = [];
     var syncedActivities = [
-      { date: '2026-04-30', sport: 'Løping', minutes: 42, km: 7.8, hm: 65 },
-      { date: '2026-04-28', sport: 'Gange / Tur', minutes: 55, km: 4.6, hm: 120 },
-      { date: '2026-04-27', sport: 'Sykling', minutes: 75, km: 24.5, hm: 210 }
+      { date: '2026-04-30', time: '07:15', sport: 'RUNNING', minutes: 42, km: 7.8, hm: 65 },
+      { date: '2026-04-28', time: '16:30', sport: 'WALK', minutes: 55, km: 4.6, hm: 120 },
+      { date: '2026-04-27', time: '18:00', sport: 'CYCLING', minutes: 75, km: 24.5, hm: 210 }
     ];
     var sourceLabels = { watch: 'Garmin', apple: 'Apple Watch', strava: 'Strava' };
 
@@ -816,13 +861,8 @@
 
     function renderActivities() {
       var source = sourceLabels[selectedMethod];
-      var activities = manualActivities.slice();
-      if (source) {
-        syncedActivities.forEach(function(a) {
-          activities.push(Object.assign({ source: source }, a));
-        });
-      }
-      activities.sort(function(a, b) { return b.date.localeCompare(a.date); });
+      var activities = currentActivities();
+      activities.sort(function(a, b) { return (b.date + (b.time || '')).localeCompare(a.date + (a.time || '')); });
 
       var list = document.getElementById('activity-list');
       list.textContent = '';
@@ -837,10 +877,10 @@
         var info = document.createElement('div');
         var title = document.createElement('div');
         title.className = 'activity-title';
-        title.textContent = a.sport;
+        title.textContent = (window.ACTIVITY_SPORTS && window.ACTIVITY_SPORTS.label(a.sport)) || a.sport;
         var meta = document.createElement('div');
         meta.className = 'activity-meta';
-        var parts = [a.date.split('-').reverse().join('.'), formatMinutes(a.minutes)];
+        var parts = [a.date.split('-').reverse().join('.') + (a.time ? ' kl. ' + a.time : ''), formatMinutes(a.minutes)];
         if (a.km) parts.push(a.km.toFixed(1).replace('.', ',') + ' km');
         if (a.hm) parts.push(a.hm + ' hm');
         meta.textContent = parts.join(' • ');
@@ -962,7 +1002,18 @@
     function showQuickManualModal() {
       setStep(2);
       document.getElementById('page-2-manual').classList.remove('hidden');
+      prepareManualForm();
     }
+
+    // The activity types are shared with the app: ../sports.js on GitHub Pages, ../src/frontend/sports.js in the repository.
+    (function loadSports(paths) {
+      if (!paths.length) return;
+      var script = document.createElement('script');
+      script.src = paths[0];
+      script.onload = renderSportOptions;
+      script.onerror = function() { script.remove(); loadSports(paths.slice(1)); };
+      document.head.appendChild(script);
+    })(['../sports.js', '../src/frontend/sports.js']);
   </script>
 </body>
 </html>

@@ -20,6 +20,10 @@
   let participants = [];
   let pendingActivityKey = null;
   let pendingActivityFingerprint = null;
+  let myActivities = [];
+  let activityTimeEdited = false;
+  let sportChosen = false;
+  const sports = window.ACTIVITY_SPORTS;
 
   function showNotice(message, isError) {
     elements.notice.textContent = message;
@@ -158,13 +162,97 @@
       elements["manual-status"].textContent = "Fristen for å registrere økter i denne aksjonen har gått ut.";
     } else {
       elements["manual-status"].textContent = "Økten lastes opp til OpenAthlete som en TCX-fil merket med Aktivitetsaksjonen, og vises straks i listen over aktivitetene dine.";
-      const lastDay = campaign.today < campaign.end_date ? campaign.today : campaign.end_date;
-      elements["activity-date"].min = campaign.start_date;
-      elements["activity-date"].max = lastDay;
-      if (!elements["activity-date"].value || elements["activity-date"].value > lastDay || elements["activity-date"].value < campaign.start_date) {
-        elements["activity-date"].value = lastDay;
-      }
+      setActivityDefaults(false);
     }
+  }
+
+  function localDateString(date) {
+    const pad = (value) => String(value).padStart(2, "0");
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+  }
+
+  // Suggests today's date and the current time; the participant can adjust both.
+  function setActivityDefaults(force) {
+    if (!campaign) return;
+    const now = new Date();
+    const today = localDateString(now);
+    const lastDay = today < campaign.end_date ? today : campaign.end_date;
+    const dateField = elements["activity-date"];
+    const timeField = elements["activity-time"];
+    dateField.min = campaign.start_date;
+    dateField.max = lastDay;
+    const keepDate = !force && activityTimeEdited && dateField.value >= campaign.start_date && dateField.value <= lastDay;
+    if (!keepDate) {
+      dateField.value = lastDay < campaign.start_date ? campaign.start_date : lastDay;
+      timeField.value = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+      activityTimeEdited = false;
+    }
+  }
+
+  function sportUsageKey() {
+    return currentUser ? `aktivitetsaksjonen.sportUsage.${currentUser.id}` : null;
+  }
+
+  function storedSportUsage() {
+    const key = sportUsageKey();
+    if (!key) return {};
+    try {
+      const value = JSON.parse(window.localStorage.getItem(key) || "{}");
+      return value && typeof value === "object" ? value : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function rememberSport(code) {
+    const key = sportUsageKey();
+    if (!key) return;
+    const usage = storedSportUsage();
+    const entry = usage[code] || { count: 0, last: 0 };
+    usage[code] = { count: entry.count + 1, last: Date.now() };
+    try {
+      window.localStorage.setItem(key, JSON.stringify(usage));
+    } catch {
+      // Storage can be unavailable in private browsing; the list then relies on the activities only.
+    }
+  }
+
+  // The participant's most used activity types: earlier manual registrations on this device plus the activities that count.
+  function mostUsedSports() {
+    const usage = {};
+    const add = (code, count, last) => {
+      if (!code) return;
+      const entry = usage[code] || { count: 0, last: 0 };
+      usage[code] = { count: entry.count + count, last: Math.max(entry.last, last) };
+    };
+    for (const [code, entry] of Object.entries(storedSportUsage())) add(sports.normalize(code), Number(entry.count) || 0, Number(entry.last) || 0);
+    for (const activity of myActivities) {
+      add(sports.normalize(activity.sport), 1, Date.parse(activity.started_at || activity.activity_date) || 0);
+    }
+    return Object.entries(usage)
+      .sort((a, b) => b[1].count - a[1].count || b[1].last - a[1].last)
+      .slice(0, 6)
+      .map(([code]) => code);
+  }
+
+  function renderSportOptions() {
+    const select = elements["activity-sport"];
+    const selected = select.value;
+    const top = mostUsedSports();
+    const topGroup = top.length ? { label: "Dine mest brukte", codes: top } : { label: "Vanlige aktiviteter", codes: sports.defaults };
+    const groups = [[topGroup.label, topGroup.codes.map((code) => [code, sports.label(code)])]];
+    for (const [label, entries] of sports.groups) {
+      groups.push([label, entries.filter(([code]) => !topGroup.codes.includes(code))]);
+    }
+    select.replaceChildren();
+    for (const [label, entries] of groups) {
+      if (!entries.length) continue;
+      const group = document.createElement("optgroup");
+      group.label = label;
+      for (const [code, name] of entries) group.append(new Option(name, code));
+      select.append(group);
+    }
+    select.value = sportChosen && selected && sports.label(selected) ? selected : topGroup.codes[0];
   }
 
   async function loadTeams() {
@@ -282,15 +370,12 @@
     return points;
   }
 
-  const sportNames = {
-    Running: "Løping", Walking: "Gange / tur", Biking: "Sykling", Other: "Styrke / annet",
-    running: "Løping", walking: "Gange / tur", cycling: "Sykling", biking: "Sykling", swimming: "Svømming"
-  };
-
   async function loadMyActivities() {
     const { data, error } = await supabase.rpc("get_my_activities");
     if (error) throw error;
     const activities = data || [];
+    myActivities = activities;
+    renderSportOptions();
     const list = elements["my-activities"];
     list.replaceChildren();
 
@@ -307,8 +392,8 @@
       const item = create("li", "activity-item");
       const details = create("div");
       const title = create("p", "activity-title", activity.source === "manual"
-        ? `${sportNames[activity.sport] || "Manuell økt"} (manuell)`
-        : activity.name || sportNames[activity.sport] || "Aktivitet");
+        ? `${sports.label(activity.sport) || "Manuell økt"} (manuell)`
+        : activity.name || sports.label(activity.sport) || "Aktivitet");
       const parts = [formatShortDate(activity.activity_date)];
       if (activity.distance_meters) parts.push(formatDistance(activity.distance_meters));
       if (activity.elevation_meters) parts.push(`${formatNumber(activity.elevation_meters)} hm`);
@@ -673,9 +758,13 @@
       };
       const { error } = await supabase.functions.invoke("upload-tcx", { body: payload });
       if (error) throw new Error(await functionErrorMessage(error));
+      rememberSport(payload.sport);
       form.reset();
+      sportChosen = false;
       pendingActivityFingerprint = null;
       pendingActivityKey = null;
+      renderSportOptions();
+      setActivityDefaults(true);
       renderManualAvailability();
       showNotice("Økten er registrert og lastet opp til OpenAthlete.", false);
       try {
@@ -729,6 +818,14 @@
     });
     elements["edit-registration"].addEventListener("click", () => showRegistration(true));
     elements["activity-form"].addEventListener("submit", importActivity);
+    elements["activity-sport"].addEventListener("change", () => { sportChosen = true; });
+    elements["activity-date"].addEventListener("input", () => { activityTimeEdited = true; });
+    elements["activity-time"].addEventListener("input", () => { activityTimeEdited = true; });
+    // Keep the suggested time current when the page has been open for a while.
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && !activityTimeEdited && manualRegistrationOpen()) setActivityDefaults(true);
+    });
+    renderSportOptions();
     elements["connect-openathlete"].addEventListener("click", connectOpenAthlete);
     elements["sign-out"].addEventListener("click", signOut);
     elements["sign-out-registration"].addEventListener("click", signOut);

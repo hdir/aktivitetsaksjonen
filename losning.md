@@ -2,7 +2,16 @@
 
 ## Manuell registrering
 
-Deltakerne registrerer gjennomførte aktiviteter manuelt bare i Aktivitetsaksjonens webapp. De oppgir aktivitetstype, dato og varighet, og kan legge inn distanse og høydemeter der det er relevant. Backenden lager en `.TCX`-fil av økten og laster den opp til deltakerens OpenAthlete-profil med `POST /activity-import/tcx`, slik at den teller på lik linje med synkroniserte økter.
+Deltakerne registrerer gjennomførte aktiviteter manuelt bare i Aktivitetsaksjonens webapp. De oppgir aktivitetstype, dato, starttid og varighet, og kan legge inn distanse og høydemeter der det er relevant. Backenden lager en `.TCX`-fil av økten og laster den opp til deltakerens OpenAthlete-profil med `POST /activity-import/tcx`, slik at den teller på lik linje med synkroniserte økter.
+
+### Skjema for manuell økt
+
+* **Dato og starttid** fylles automatisk ut med dagens dato og klokkeslettet nå. Deltakeren kan endre begge før økten lagres. Datoen må ligge innenfor aksjonsperioden, og starttiden kan ikke ligge frem i tid.
+* **Aktivitetstype** velges fra OpenAthletes standardliste over sporter, som er den samme som Strava bruker. Listen har 54 typer med norske navn, gruppert i kategorier som løp og gange, sykkel, ski og vinter, vann og padling, styrke og trening og ballspill. Multisport (triatlon og lignende) er utelatt fordi TCX-importen ikke støtter det.
+* **Mest brukte først:** Øverst i listen vises deltakerens inntil seks mest brukte aktivitetstyper. Rekkefølgen bygger på aktivitetene som teller i aksjonen (både synkroniserte og manuelle) og tidligere valg på samme enhet. Nye deltakere ser et utvalg vanlige aktiviteter øverst.
+* Aktivitetstypen sendes til OpenAthlete som sportskode (for eksempel `NORDIC_SKI`) i feltet `sport` ved TCX-importen, slik at økten får riktig type selv om TCX-formatet bare kjenner løping, sykling og «annet».
+
+Katalogen ligger i `src/frontend/sports.js`, og en tilsvarende liste for backenden ligger i `src/supabase/functions/_shared/sports.ts`. De to må holdes like.
 
 ### Merking av opprinnelse
 

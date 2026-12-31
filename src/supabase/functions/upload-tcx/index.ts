@@ -1,5 +1,6 @@
 import { authenticatedUser, errorResponse, handleOptions, isRecord, jsonResponse, readResponseError, serviceClient } from "../_shared/http.ts";
 import { MANUAL_ACTIVITY_PREFIX, osloDate, userAccessToken } from "../_shared/openathlete.ts";
+import { normalizeSport, SPORT_LABELS, tcxSport } from "../_shared/sports.ts";
 
 type ActivityInput = {
   idempotency_key: string;
@@ -14,14 +15,14 @@ type ActivityInput = {
 function validateInput(value: unknown): ActivityInput {
   if (!isRecord(value)) throw new Error("Ugyldige aktivitetsdata.");
   const key = value.idempotency_key;
-  const sport = value.sport;
+  const sport = normalizeSport(value.sport);
   const duration = Number(value.duration_minutes);
   const distance = value.distance_meters === null ? null : Number(value.distance_meters);
   const elevation = value.elevation_meters === null ? null : Number(value.elevation_meters);
   if (typeof key !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(key)) {
     throw new Error("Ugyldig idempotency-nøkkel.");
   }
-  if (!["Running", "Walking", "Biking", "Other"].includes(String(sport))) throw new Error("Ugyldig aktivitetstype.");
+  if (!sport) throw new Error("Ugyldig aktivitetstype.");
   // started_at is the start time chosen by the participant. Older clients only send a date, which then starts at 12:00 UTC.
   let startedAt: Date;
   if (typeof value.started_at === "string") {
@@ -38,7 +39,7 @@ function validateInput(value: unknown): ActivityInput {
   if (startedAt.getTime() > Date.now() + 5 * 60_000) throw new Error("Starttidspunktet kan ikke være i fremtiden.");
   return {
     idempotency_key: key,
-    sport: String(sport),
+    sport,
     date: osloDate(startedAt),
     started_at: startedAt.toISOString(),
     duration_minutes: duration,
@@ -51,16 +52,9 @@ function xmlEscape(value: string): string {
   return value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&apos;");
 }
 
-const sportLabels: Record<string, string> = {
-  Running: "løping",
-  Walking: "gange",
-  Biking: "sykling",
-  Other: "styrke / annet",
-};
-
 // Name and notes are shown in OpenAthlete and mark the activity as registered manually in our app.
 function activityName(input: ActivityInput): string {
-  return `${MANUAL_ACTIVITY_PREFIX} (${sportLabels[input.sport]})`;
+  return `${MANUAL_ACTIVITY_PREFIX} (${SPORT_LABELS[input.sport]})`;
 }
 
 function activityNotes(input: ActivityInput): string {
@@ -71,7 +65,7 @@ function activityNotes(input: ActivityInput): string {
 function makeTcx(input: ActivityInput): string {
   const start = new Date(input.started_at);
   const end = new Date(start.getTime() + input.duration_minutes * 60_000);
-  const sport = input.sport === "Running" ? "Running" : input.sport === "Biking" ? "Biking" : "Other";
+  const sport = tcxSport(input.sport);
   const distance = input.distance_meters ?? 0;
   return `<?xml version="1.0" encoding="UTF-8"?>` +
     `<TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2 http://www.garmin.com/xmlschemas/TrainingCenterDatabasev2.xsd">` +
@@ -127,7 +121,7 @@ Deno.serve(async (request) => {
     const form = new FormData();
     form.set("file", new Blob([makeTcx(input)], { type: "application/vnd.garmin.tcx+xml" }), "aktivitetsaksjonen.tcx");
     form.set("name", activityName(input));
-    form.set("sport", input.sport === "Running" ? "Running" : input.sport === "Biking" ? "Biking" : "Other");
+    form.set("sport", input.sport);
     const importUrl = new URL("/activity-import/tcx", Deno.env.get("OPENATHLETE_API_BASE_URL") || "https://api.openathlete.org");
     const response = await fetch(importUrl, {
       method: "POST",
