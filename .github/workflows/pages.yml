@@ -7,6 +7,7 @@ on:
     paths:
       - "src/frontend/**"
       - "docs/**"
+      - "scripts/sync-demo-sports.mjs"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
@@ -27,6 +28,7 @@ jobs:
         uses: actions/checkout@v4
       - name: Prepare Pages artifact
         run: |
+          node scripts/sync-demo-sports.mjs
           mkdir -p public/docs
           cp src/frontend/* public/
           cp docs/*.md docs/*.svg docs/*.drawio public/docs/

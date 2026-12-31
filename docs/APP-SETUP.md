@@ -14,6 +14,12 @@ Appens kildekode ligger under `src/`:
 * `.github/workflows/deploy-backend.yml` (manuell) kjører databasemigreringer og deployer Edge Functions til Supabase.
 * `.github/workflows/pages.yml` (automatisk ved push til `main`) publiserer frontend som nettstedets startside og dokumentasjon/demo under `/docs/`.
 
+### Demoen og appen
+
+`docs/demo.html` er en frittstående, klikkbar prototype av brukerflyten. Den har egen HTML, CSS og JavaScript med fiktive data og snakker ikke med Supabase eller OpenAthlete. Den er altså ikke bygget fra appens kode, og endringer i appen må gjøres i demoen for hånd hvis demoen skal vise dem.
+
+Unntaket er aktivitetskatalogen. Demoen har en innebygd kopi av `src/frontend/sports.js` mellom markørene `<!-- sports.js:start -->` og `<!-- sports.js:end -->`, slik at den virker også når den åpnes alene. Kjør `node scripts/sync-demo-sports.mjs` etter endringer i `sports.js` (`--check` feiler hvis kopien er utdatert). Pages-workflowen kjører skriptet før publisering, så den publiserte demoen bruker alltid samme liste som appen.
+
 ## Publisering og drift
 
 * [DEPLOY.md](DEPLOY.md): engangsoppsett, rekkefølgen for å deploye et nytt bygg og verifisering.

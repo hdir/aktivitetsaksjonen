@@ -11,7 +11,7 @@ Deltakerne registrerer gjennomførte aktiviteter manuelt bare i Aktivitetsaksjon
 * **Mest brukte først:** Øverst i listen vises deltakerens inntil seks mest brukte aktivitetstyper. Rekkefølgen bygger på aktivitetene som teller i aksjonen (både synkroniserte og manuelle) og tidligere valg på samme enhet. Nye deltakere ser et utvalg vanlige aktiviteter øverst.
 * Aktivitetstypen sendes til OpenAthlete som sportskode (for eksempel `NORDIC_SKI`) i feltet `sport` ved TCX-importen, slik at økten får riktig type selv om TCX-formatet bare kjenner løping, sykling og «annet».
 
-Katalogen ligger i `src/frontend/sports.js`, og en tilsvarende liste for backenden ligger i `src/supabase/functions/_shared/sports.ts`. De to må holdes like.
+Katalogen ligger i `src/frontend/sports.js`, og en tilsvarende liste for backenden ligger i `src/supabase/functions/_shared/sports.ts`. De to må holdes like. Demoen har en innebygd kopi som oppdateres med `node scripts/sync-demo-sports.mjs`.
 
 ### Merking av opprinnelse
 
