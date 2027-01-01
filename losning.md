@@ -53,7 +53,7 @@ Påmeldingen åpner så snart administratoren har satt datoene, slik at deltaker
 
 * 1 poeng per aktive minutt, maks 300 poeng per aksjonsuke (sju dager regnet fra startdatoen). Taket er justerbart.
 * Total varighet telles i tillegg og avgjør plasseringen ved likt antall poeng.
-* Det er to resultatlister. Den individuelle listen vises som standard, og deltakerne kan bytte til lagkonkurransen. Begge kan sorteres på poeng, aktivitetstid, distanse og høydemeter.
+* Det er to resultatlister. Den individuelle listen vises som standard, og deltakerne kan bytte til lagkonkurransen. Begge kan sorteres på poeng, aktivitetstid, distanse og høydemeter. Hver rad viser alltid poeng, tid og distanse, og verdien det sorteres på, står uthevet til høyre. Høydemeter vises når listen sorteres på høydemeter.
 * Lagene rangeres på snittpoeng per deltaker, slik at små og store lag kan konkurrere. Trykker man på et lag, vises lagets deltakere med antall aktiviteter, poeng og tid.
 
 ## Administrasjon og varsling

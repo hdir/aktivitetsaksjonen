@@ -416,14 +416,17 @@
     return [...rows].sort((a, b) => metric(b) - metric(a) || duration(b) - duration(a));
   }
 
-  function scoreText(row, mode) {
+  // The sorted metric is shown as the score; points, time and distance (and elevation when sorting by it) are always visible.
+  function rowMetrics(row, mode) {
     const sort = elements["leaderboard-sort"].value;
-    if (sort === "points") {
-      return mode === "teams" ? `${formatNumber(row.average_points, 1)} poeng i snitt` : `${formatNumber(row.points)} poeng`;
-    }
-    if (sort === "duration") return formatDuration(row.total_duration_seconds);
-    if (sort === "distance") return formatDistance(row.total_distance_meters);
-    return `${formatNumber(row.total_elevation_meters)} hm`;
+    const values = {
+      points: mode === "teams" ? `${formatNumber(row.average_points, 1)} poeng i snitt` : `${formatNumber(row.points)} poeng`,
+      duration: formatDuration(row.total_duration_seconds),
+      distance: formatDistance(row.total_distance_meters)
+    };
+    if (sort === "elevation") values.elevation = `${formatNumber(row.total_elevation_meters)} hm`;
+    const others = Object.keys(values).filter((key) => key !== sort).map((key) => values[key]);
+    return { score: values[sort], others };
   }
 
   function renderLeaderboard() {
@@ -446,9 +449,12 @@
     for (const [index, row] of rows.entries()) {
       const isMine = mode === "teams" ? row.team_id === (profile && profile.team_id) : row.is_me;
       const name = mode === "teams" ? row.team_name : row.participant_name;
-      const meta = mode === "teams"
-        ? `${plural(row.member_count, "deltaker", "deltakere")} · ${formatNumber(row.total_points)} poeng totalt · ${formatDuration(row.total_duration_seconds)} · ${plural(row.activity_count, "økt", "økter")}`
-        : `${row.team_name ? `${row.team_name} · ` : ""}${formatDuration(row.total_duration_seconds)} · ${formatDistance(row.total_distance_meters)} · ${plural(row.activity_count, "økt", "økter")}`;
+      const metrics = rowMetrics(row, mode);
+      const meta = [
+        mode === "teams" ? plural(row.member_count, "deltaker", "deltakere") : row.team_name,
+        ...metrics.others,
+        plural(row.activity_count, "økt", "økter")
+      ].filter(Boolean).join(" · ");
 
       const container = create(mode === "teams" ? "button" : "article", "team-row");
       if (isMine) container.classList.add("current");
@@ -457,7 +463,7 @@
         create("span", "team-name", `${index + 1}. ${name}${isMine ? (mode === "teams" ? " (ditt lag)" : " (deg)") : ""}`),
         create("span", "team-meta", meta)
       );
-      container.append(details, create("span", "team-score", scoreText(row, mode)));
+      container.append(details, create("span", "team-score", metrics.score));
 
       if (mode !== "teams") {
         elements.leaderboard.append(container);

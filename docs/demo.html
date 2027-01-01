@@ -85,7 +85,7 @@
       color: #334155;
       margin-bottom: 4px;
     }
-    input[type="text"], input[type="email"], input[type="date"], input[type="number"], select {
+    input[type="text"], input[type="email"], input[type="date"], input[type="time"], input[type="number"], select {
       width: 100%;
       border: 1px solid #cbd5e1;
       border-radius: 10px;
@@ -678,11 +678,11 @@
 
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
         <h2 id="board-title" style="margin: 0;">Resultatliste – Individuelt</h2>
-        <select style="width: auto; font-size: 12px; padding: 6px 8px;">
-          <option>Sorter: Poeng</option>
-          <option>Sorter: Total tid</option>
-          <option>Sorter: Distanse (km)</option>
-          <option>Sorter: Høydemeter</option>
+        <select id="board-sort" style="width: auto; font-size: 12px; padding: 6px 8px;" onchange="renderBoard()">
+          <option value="points">Sorter: Poeng</option>
+          <option value="minutes">Sorter: Total tid</option>
+          <option value="km">Sorter: Distanse (km)</option>
+          <option value="hm">Sorter: Høydemeter</option>
         </select>
       </div>
 
@@ -970,11 +970,29 @@ window.ACTIVITY_SPORTS = (() => {
 
     var boardMode = 'individual';
     var openTeam = null;
+    // Members: [name, sessions, points, minutes, km, hm].
     var demoTeams = [
-      { name: 'Folkehelsehelter', members: [['Ingrid', 6, 312], ['Jonas', 5, 290], ['Mona', 4, 268], ['Erik', 4, 241], ['Siri', 3, 205]] },
-      { name: 'Raske Føtter', mine: true, members: [['Deg', 4, 250], ['Kari', 6, 300], ['Ola', 3, 198], ['Nina', 4, 236], ['Per', 2, 120]] },
-      { name: 'Trappegåerne', members: [['Anne', 5, 280], ['Lars', 4, 214], ['Tone', 3, 176], ['Geir', 3, 150], ['Hilde', 2, 131], ['Rune', 1, 45]] }
+      { name: 'Folkehelsehelter', members: [['Ingrid', 6, 312, 340, 48.2, 610], ['Jonas', 5, 290, 290, 61.5, 420], ['Mona', 4, 268, 268, 22.4, 180], ['Erik', 4, 241, 241, 35.0, 950], ['Siri', 3, 205, 205, 14.8, 95]] },
+      { name: 'Raske Føtter', mine: true, members: [['Deg', 4, 250, 250, 31.6, 280], ['Kari', 6, 300, 355, 52.3, 340], ['Ola', 3, 198, 198, 40.1, 1210], ['Nina', 4, 236, 236, 19.7, 150], ['Per', 2, 120, 120, 8.4, 60]] },
+      { name: 'Trappegåerne', members: [['Anne', 5, 280, 280, 18.9, 1480], ['Lars', 4, 214, 214, 27.3, 390], ['Tone', 3, 176, 176, 12.6, 720], ['Geir', 3, 150, 150, 45.8, 260], ['Hilde', 2, 131, 131, 9.1, 540], ['Rune', 1, 45, 45, 3.2, 30]] }
     ];
+
+    function formatKm(value) { return value.toFixed(1).replace('.', ',') + ' km'; }
+
+    // The sorted metric is shown on the right; points, time and distance (and elevation when sorting by it) are always visible.
+    function boardMetrics(entry, pointsText) {
+      var sort = document.getElementById('board-sort').value;
+      var values = { points: pointsText, minutes: formatMinutes(entry.minutes), km: formatKm(entry.km) };
+      if (sort === 'hm') values.hm = entry.hm + ' hm';
+      var others = Object.keys(values).filter(function(key) { return key !== sort; }).map(function(key) { return values[key]; });
+      return { score: values[sort], others: others };
+    }
+
+    function byBoardSort(pointsKey) {
+      var sort = document.getElementById('board-sort').value;
+      var key = sort === 'points' ? pointsKey : sort;
+      return function(a, b) { return b[key] - a[key] || b.minutes - a.minutes; };
+    }
 
     function teamName(team) {
       if (!team.mine) return team.name;
@@ -1019,22 +1037,28 @@ window.ACTIVITY_SPORTS = (() => {
       if (boardMode === 'individual') {
         var people = [];
         demoTeams.forEach(function(team) {
-          team.members.forEach(function(m) { people.push({ name: m[0], team: teamName(team), sessions: m[1], points: m[2], me: m[0] === 'Deg' }); });
+          team.members.forEach(function(m) {
+            people.push({ name: m[0], team: teamName(team), sessions: m[1], points: m[2], minutes: m[3], km: m[4], hm: m[5], me: m[0] === 'Deg' });
+          });
         });
-        people.sort(function(a, b) { return b.points - a.points; });
+        people.sort(byBoardSort('points'));
         people.slice(0, 8).forEach(function(p, i) {
-          board.appendChild(boardRow('div', i + 1, p.name, p.team + ' • ' + p.sessions + ' økter', p.points + ' p', p.me));
+          var metrics = boardMetrics(p, p.points + ' poeng');
+          var meta = [p.team].concat(metrics.others, [p.sessions + ' økter']).join(' • ');
+          board.appendChild(boardRow('div', i + 1, p.name, meta, metrics.score, p.me));
         });
         return;
       }
       var teams = demoTeams.map(function(team) {
-        var total = team.members.reduce(function(sum, m) { return sum + m[2]; }, 0);
-        return { team: team, total: total, average: total / team.members.length };
+        var sum = function(index) { return team.members.reduce(function(total, m) { return total + m[index]; }, 0); };
+        var count = team.members.length;
+        return { team: team, sessions: sum(1), total: sum(2), average: sum(2) / count, minutes: sum(3), km: sum(4), hm: sum(5) };
       });
-      teams.sort(function(a, b) { return b.average - a.average; });
+      teams.sort(byBoardSort('average'));
       teams.forEach(function(entry, i) {
-        var row = boardRow('button', i + 1, teamName(entry.team) + (entry.team.mine ? ' (ditt lag)' : ''),
-          entry.team.members.length + ' deltakere • ' + entry.total + ' poeng totalt', entry.average.toFixed(1).replace('.', ',') + ' p snitt', entry.team.mine);
+        var metrics = boardMetrics(entry, entry.average.toFixed(1).replace('.', ',') + ' p snitt');
+        var meta = [entry.team.members.length + ' deltakere'].concat(metrics.others, [entry.sessions + ' økter']).join(' • ');
+        var row = boardRow('button', i + 1, teamName(entry.team) + (entry.team.mine ? ' (ditt lag)' : ''), meta, metrics.score, entry.team.mine);
         row.setAttribute('aria-expanded', String(openTeam === entry.team.name));
         row.onclick = function() { openTeam = openTeam === entry.team.name ? null : entry.team.name; renderBoard(); };
         board.appendChild(row);
@@ -1042,14 +1066,14 @@ window.ACTIVITY_SPORTS = (() => {
         var table = document.createElement('table');
         table.className = 'member-table';
         var head = table.insertRow();
-        ['Deltaker', 'Aktiviteter', 'Poeng'].forEach(function(text) {
+        ['Deltaker', 'Aktiviteter', 'Poeng', 'Tid'].forEach(function(text) {
           var th = document.createElement('th');
           th.textContent = text;
           head.appendChild(th);
         });
         entry.team.members.slice().sort(function(a, b) { return b[2] - a[2]; }).forEach(function(m) {
           var tr = table.insertRow();
-          [m[0], m[1], m[2]].forEach(function(value) { tr.insertCell().textContent = value; });
+          [m[0], m[1], m[2], formatMinutes(m[3])].forEach(function(value) { tr.insertCell().textContent = value; });
         });
         board.appendChild(table);
       });
